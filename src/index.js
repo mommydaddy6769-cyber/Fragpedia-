@@ -17,6 +17,7 @@ const journalRoutes = require('./routes/journalRoutes');
 const comparisonRoutes = require('./routes/comparisonRoutes');
 const retailerRoutes = require('./routes/retailerRoutes');
 const exportRoutes = require('./routes/exportRoutes');
+const swaggerRoutes = require('./routes/swaggerRoutes');
 
 const config = require('./config/env');
 const logger = require('./utils/logger');
@@ -68,6 +69,7 @@ app.use('/api/journal', journalRoutes);
 app.use('/api/compare', comparisonRoutes);
 app.use('/api/retailer', retailerRoutes);
 app.use('/api/export', exportRoutes);
+app.use('/api', swaggerRoutes);
 
 // 404 handler
 app.use(notFoundMiddleware);

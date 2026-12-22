@@ -1,40 +1,52 @@
 {
   "name": "fragpedia-backend",
   "version": "1.0.0",
-  "description": "Fragpedia 2 - Olfactory Publication & Personal Archive Backend",
+  "description": "Fragpedia 2 - Fragrance encyclopedia, research platform, and personal fragrance archive backend",
   "main": "src/index.js",
   "scripts": {
     "start": "node src/index.js",
-    "dev": "node --watch src/index.js",
+    "dev": "nodemon src/index.js",
     "migrate": "node src/db/migrate.js",
     "migrate:reset": "node src/db/migrate.js --reset",
-    "test": "jest --coverage",
+    "test": "jest --testTimeout=30000 --forceExit --no-cache",
     "test:watch": "jest --watch",
-    "lint": "echo 'No linter configured'"
+    "test:coverage": "jest --coverage --forceExit --no-cache",
+    "lint": "eslint src/**/*.js",
+    "lint:fix": "eslint src/**/*.js --fix",
+    "docs": "node -e \"require('./src/docs/openapi')\""
   },
   "keywords": [
     "fragrance",
     "perfume",
-    "api",
-    "backend"
+    "fragrantica",
+    "collection",
+    "journal",
+    "comparison"
   ],
-  "author": "",
-  "license": "ISC",
+  "author": "Fragpedia Team",
+  "license": "MIT",
   "dependencies": {
     "axios": "^1.22.0",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
+    "cheerio": "^1.0.0-rc.12",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.3",
+    "swagger-ui-express": "^5.0.1",
     "uuid": "^11.1.1"
   },
   "devDependencies": {
+    "eslint": "^8.57.0",
     "jest": "^30.5.2",
+    "nodemon": "^3.1.3",
     "supertest": "^7.3.2"
+  },
+  "engines": {
+    "node": ">=20.0.0"
   },
   "jest": {
     "testEnvironment": "node",
