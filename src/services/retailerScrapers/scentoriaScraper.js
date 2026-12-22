@@ -1,5 +1,6 @@
 /**
- * Nykaa Scraper
+ * Scentoria Scraper
+ * https://scentoria.co.in/
  */
 
 const BaseRetailerScraper = require('./baseScraper');
@@ -7,19 +8,19 @@ const { normalizeForMatching } = require('../../utils/normalization');
 const { calculateTokenSimilarity } = require('../../utils/levenshtein');
 const logger = require('../../utils/logger');
 
-class NykaaScraper extends BaseRetailerScraper {
+class ScentoriaScraper extends BaseRetailerScraper {
   constructor() {
     super({
-      name: 'Nykaa',
-      baseURL: 'https://www.nykaa.com',
-      searchPath: '/search/result',
+      name: 'Scentoria',
+      baseURL: 'https://scentoria.co.in',
+      searchPath: '/search',
       selectors: {
-        productContainer: '.product-wrapper, .css-1l4w6pd',
-        productName: '.product-title, .css-1gj2z9v',
-        productPrice: '.price-box .special-price, .css-1j1z1z',
-        productUrl: 'a.product-link, a.css-12egk0t',
-        availability: '.stock-status, .css-1h7z1z',
-        productImage: 'img.product-image, img.css-1q2z1z',
+        productContainer: '.product-item, .product-card, .grid-item, [data-product-id]',
+        productName: '.product-title, .product-name, .card-title, h3.title, .product-info .name',
+        productPrice: '.price, .product-price, .sale-price, .price-box .price, [data-price], .money',
+        productUrl: 'a.product-link, a.product-item-link, .product-image a, h3.title a, .card a',
+        availability: '.stock-status, .availability, .product-status, .in-stock, .badge',
+        productImage: 'img.product-image, .product-image img, .card-image img, [data-src], [data-lazy]',
       },
       requestDelayMs: 3000,
       maxRetries: 3,
@@ -84,16 +85,17 @@ class NykaaScraper extends BaseRetailerScraper {
       const html = await this._request(url);
       const $ = cheerio.load(html);
 
-      const name = $('h1.product-title, h1[itemprop="name"], .product-name').first().text().trim();
-      const price = this._parsePrice($('.price-box .special-price, .price-box .price, [itemprop="price"]').first().text());
-      const originalPrice = this._parsePrice($('.price-box .old-price, .price-box .regular-price').first().text());
-      const description = $('[itemprop="description"], .product-description, .description').first().text().trim();
-      const brand = $('[itemprop="brand"], .product-brand, .brand').first().text().trim();
-      const availability = $('[itemprop="availability"], .stock-status, .availability').first().text().trim();
-      const imageUrl = $('[itemprop="image"], .product-image img, .gallery-image img').first().attr('src');
+      const name = $('h1.product-title, h1[itemprop="name"], .product-name, .product-title, h1.title').first().text().trim();
+      const price = this._parsePrice($('.price-box .special-price, .price-box .price, [itemprop="price"], .product-price, .price__current').first().text());
+      const originalPrice = this._parsePrice($('.price-box .old-price, .price-box .regular-price, .old-price, .price__compare').first().text());
+      const description = $('[itemprop="description"], .product-description, .description, .product-details, .rte').first().text().trim();
+      const brand = $('[itemprop="brand"], .product-brand, .brand, .vendor, .manufacturer').first().text().trim();
+      const availability = $('[itemprop="availability"], .stock-status, .availability, .product-status, .inventory').first().text().trim();
+      const imageUrl = $('[itemprop="image"], .product-image img, .gallery-image img, .main-image img, .featured-image img').first().attr('src') ||
+                       $('[itemprop="image"], .product-image img, .gallery-image img, .main-image img, .featured-image img').first().attr('data-src');
 
       const sizes = [];
-      $('.size-options .option, .variant-option, [data-size]').each((i, el) => {
+      $('.size-options .option, .variant-option, [data-size], .product-variants .variant, .selector-wrapper .option').each((i, el) => {
         const sizeText = $(el).text().trim();
         const sizePrice = this._parsePrice($(el).attr('data-price') || $(el).find('.price').text());
         if (sizeText) sizes.push({ size: sizeText, price: sizePrice });
@@ -138,8 +140,9 @@ class NykaaScraper extends BaseRetailerScraper {
 
   _extractImageUrl($el) {
     return $el.find(this.selectors.productImage).first().attr('src') ||
-           $el.find(this.selectors.productImage).first().attr('data-src');
+           $el.find(this.selectors.productImage).first().attr('data-src') ||
+           $el.find(this.selectors.productImage).first().attr('data-lazy');
   }
 }
 
-module.exports = new NykaaScraper();
+module.exports = new ScentoriaScraper();

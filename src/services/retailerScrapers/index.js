@@ -3,24 +3,20 @@
  * Centralized access to all retailer scrapers
  */
 
-const nykaaScraper = require('./nykaaScraper');
-const sephoraIndiaScraper = require('./sephora-indiaScraper');
-const purplleScraper = require('./purplleScraper');
+const perfumenetworkScraper = require('./perfumenetworkScraper');
+const scentoriaScraper = require('./scentoriaScraper');
+const fridaycharmScraper = require('./fridaycharmScraper');
+const secondtheoryScraper = require('./secondtheoryScraper');
+const belvishScraper = require('./belvishScraper');
 const myntraScraper = require('./myntraScraper');
-const amazonIndiaScraper = require('./amazon-indiaScraper');
-const flipkartScraper = require('./flipkartScraper');
-const scentkartScraper = require('./scentkartScraper');
-const fragrancenetIndiaScraper = require('./fragrancenet-indiaScraper');
 
 const scrapers = [
-  nykaaScraper,
-  sephoraIndiaScraper,
-  purplleScraper,
+  perfumenetworkScraper,
+  scentoriaScraper,
+  fridaycharmScraper,
+  secondtheoryScraper,
+  belvishScraper,
   myntraScraper,
-  amazonIndiaScraper,
-  flipkartScraper,
-  scentkartScraper,
-  fragrancenetIndiaScraper,
 ];
 
 // Filter out scrapers that require special handling (anti-bot)
@@ -92,12 +88,10 @@ module.exports = {
   getPriceHistory,
   findBestPrice,
   // Individual exports for direct access
-  nykaa: nykaaScraper,
-  sephoraIndia: sephoraIndiaScraper,
-  purplle: purplleScraper,
+  perfumenetwork: perfumenetworkScraper,
+  scentoria: scentoriaScraper,
+  fridaycharm: fridaycharmScraper,
+  secondtheory: secondtheoryScraper,
+  belvish: belvishScraper,
   myntra: myntraScraper,
-  amazonIndia: amazonIndiaScraper,
-  flipkart: flipkartScraper,
-  scentkart: scentkartScraper,
-  fragrancenetIndia: fragrancenetIndiaScraper,
 };

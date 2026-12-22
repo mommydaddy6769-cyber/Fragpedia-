@@ -1,5 +1,6 @@
 /**
- * Purplle Scraper
+ * Perfume Network Scraper
+ * https://www.perfumenetwork.in/
  */
 
 const BaseRetailerScraper = require('./baseScraper');
@@ -7,25 +8,25 @@ const { normalizeForMatching } = require('../../utils/normalization');
 const { calculateTokenSimilarity } = require('../../utils/levenshtein');
 const logger = require('../../utils/logger');
 
-class PurplleScraper extends BaseRetailerScraper {
+class PerfumeNetworkScraper extends BaseRetailerScraper {
   constructor() {
     super({
-      name: 'Purplle',
-      baseURL: 'https://www.purplle.com',
+      name: 'Perfume Network',
+      baseURL: 'https://www.perfumenetwork.in',
       searchPath: '/search',
       selectors: {
-        productContainer: '.product-item, .css-product-item',
-        productName: '.product-name, .css-product-name',
-        productPrice: '.price-box .special-price, .css-price',
-        productUrl: 'a.product-link, a.css-product-link',
-        availability: '.availability, .css-availability',
-        productImage: 'img.product-img, img.css-product-image',
+        productContainer: '.product-item, .product-grid-item, .product-card, [data-product-id]',
+        productName: '.product-title, .product-name, h3.title, .product-info .name',
+        productPrice: '.price, .product-price, .special-price, .price-box .price, [data-price]',
+        productUrl: 'a.product-link, a.product-item-link, .product-image a, h3.title a',
+        availability: '.stock-status, .availability, .product-status, .in-stock',
+        productImage: 'img.product-image, .product-image img, .product-img img, [data-src]',
       },
       requestDelayMs: 3000,
       maxRetries: 3,
       timeoutMs: 15000,
     });
-    this.queryParam = 'search';
+    this.queryParam = 'q';
     this.currency = 'INR';
     this.requiresSpecialHandling = false;
   }
@@ -84,16 +85,17 @@ class PurplleScraper extends BaseRetailerScraper {
       const html = await this._request(url);
       const $ = cheerio.load(html);
 
-      const name = $('h1.product-title, h1[itemprop="name"], .product-name').first().text().trim();
-      const price = this._parsePrice($('.price-box .special-price, .price-box .price, [itemprop="price"]').first().text());
-      const originalPrice = this._parsePrice($('.price-box .old-price, .price-box .regular-price').first().text());
-      const description = $('[itemprop="description"], .product-description, .description').first().text().trim();
-      const brand = $('[itemprop="brand"], .product-brand, .brand').first().text().trim();
-      const availability = $('[itemprop="availability"], .stock-status, .availability').first().text().trim();
-      const imageUrl = $('[itemprop="image"], .product-image img, .gallery-image img').first().attr('src');
+      const name = $('h1.product-title, h1[itemprop="name"], .product-name, .product-title').first().text().trim();
+      const price = this._parsePrice($('.price-box .special-price, .price-box .price, [itemprop="price"], .product-price').first().text());
+      const originalPrice = this._parsePrice($('.price-box .old-price, .price-box .regular-price, .old-price').first().text());
+      const description = $('[itemprop="description"], .product-description, .description, .product-details').first().text().trim();
+      const brand = $('[itemprop="brand"], .product-brand, .brand, .manufacturer').first().text().trim();
+      const availability = $('[itemprop="availability"], .stock-status, .availability, .product-status').first().text().trim();
+      const imageUrl = $('[itemprop="image"], .product-image img, .gallery-image img, .main-image img').first().attr('src') ||
+                       $('[itemprop="image"], .product-image img, .gallery-image img, .main-image img').first().attr('data-src');
 
       const sizes = [];
-      $('.size-options .option, .variant-option, [data-size]').each((i, el) => {
+      $('.size-options .option, .variant-option, [data-size], .product-variants .variant').each((i, el) => {
         const sizeText = $(el).text().trim();
         const sizePrice = this._parsePrice($(el).attr('data-price') || $(el).find('.price').text());
         if (sizeText) sizes.push({ size: sizeText, price: sizePrice });
@@ -142,4 +144,4 @@ class PurplleScraper extends BaseRetailerScraper {
   }
 }
 
-module.exports = new PurplleScraper();
+module.exports = new PerfumeNetworkScraper();

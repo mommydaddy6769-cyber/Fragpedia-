@@ -1,5 +1,6 @@
 /**
- * ScentKart Scraper
+ * Belvish Scraper
+ * https://belvish.com/
  */
 
 const BaseRetailerScraper = require('./baseScraper');
@@ -7,19 +8,19 @@ const { normalizeForMatching } = require('../../utils/normalization');
 const { calculateTokenSimilarity } = require('../../utils/levenshtein');
 const logger = require('../../utils/logger');
 
-class ScentKartScraper extends BaseRetailerScraper {
+class BelvishScraper extends BaseRetailerScraper {
   constructor() {
     super({
-      name: 'ScentKart',
-      baseURL: 'https://www.scentkart.com',
+      name: 'Belvish',
+      baseURL: 'https://belvish.com',
       searchPath: '/search',
       selectors: {
-        productContainer: '.product-item, .product-grid-item',
-        productName: '.product-title, .product-name',
-        productPrice: '.price, .special-price',
-        productUrl: 'a.product-link',
-        availability: '.stock-status',
-        productImage: 'img.product-image',
+        productContainer: '.product-item, .product-card, .grid-item, .product, [data-product-id]',
+        productName: '.product-title, .product-name, .card-title, h3.title, .product-info .name, .product__title',
+        productPrice: '.price, .product-price, .sale-price, .price-box .price, [data-price], .money, .price__current',
+        productUrl: 'a.product-link, a.product-item-link, .product-image a, h3.title a, .card a, .product__link',
+        availability: '.stock-status, .availability, .product-status, .in-stock, .badge, .inventory',
+        productImage: 'img.product-image, .product-image img, .card-image img, [data-src], [data-lazy], .product__image img',
       },
       requestDelayMs: 3000,
       maxRetries: 3,
@@ -84,16 +85,17 @@ class ScentKartScraper extends BaseRetailerScraper {
       const html = await this._request(url);
       const $ = cheerio.load(html);
 
-      const name = $('h1.product-title, h1[itemprop="name"], .product-name').first().text().trim();
-      const price = this._parsePrice($('.price-box .special-price, .price-box .price, [itemprop="price"]').first().text());
-      const originalPrice = this._parsePrice($('.price-box .old-price, .price-box .regular-price').first().text());
-      const description = $('[itemprop="description"], .product-description, .description').first().text().trim();
-      const brand = $('[itemprop="brand"], .product-brand, .brand').first().text().trim();
-      const availability = $('[itemprop="availability"], .stock-status, .availability').first().text().trim();
-      const imageUrl = $('[itemprop="image"], .product-image img, .gallery-image img').first().attr('src');
+      const name = $('h1.product-title, h1[itemprop="name"], .product-name, .product-title, h1.title, .product__title').first().text().trim();
+      const price = this._parsePrice($('.price-box .special-price, .price-box .price, [itemprop="price"], .product-price, .price__current, .price-item--regular').first().text());
+      const originalPrice = this._parsePrice($('.price-box .old-price, .price-box .regular-price, .old-price, .price__compare, .price-item--compare').first().text());
+      const description = $('[itemprop="description"], .product-description, .description, .product-details, .rte, .product__description').first().text().trim();
+      const brand = $('[itemprop="brand"], .product-brand, .brand, .vendor, .manufacturer, .product__brand').first().text().trim();
+      const availability = $('[itemprop="availability"], .stock-status, .availability, .product-status, .inventory, .product__availability').first().text().trim();
+      const imageUrl = $('[itemprop="image"], .product-image img, .gallery-image img, .main-image img, .featured-image img, .product__media img').first().attr('src') ||
+                       $('[itemprop="image"], .product-image img, .gallery-image img, .main-image img, .featured-image img, .product__media img').first().attr('data-src');
 
       const sizes = [];
-      $('.size-options .option, .variant-option, [data-size]').each((i, el) => {
+      $('.size-options .option, .variant-option, [data-size], .product-variants .variant, .selector-wrapper .option, .product-form__input').each((i, el) => {
         const sizeText = $(el).text().trim();
         const sizePrice = this._parsePrice($(el).attr('data-price') || $(el).find('.price').text());
         if (sizeText) sizes.push({ size: sizeText, price: sizePrice });
@@ -138,8 +140,9 @@ class ScentKartScraper extends BaseRetailerScraper {
 
   _extractImageUrl($el) {
     return $el.find(this.selectors.productImage).first().attr('src') ||
-           $el.find(this.selectors.productImage).first().attr('data-src');
+           $el.find(this.selectors.productImage).first().attr('data-src') ||
+           $el.find(this.selectors.productImage).first().attr('data-lazy');
   }
 }
 
-module.exports = new ScentKartScraper();
+module.exports = new BelvishScraper();
