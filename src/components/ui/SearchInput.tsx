@@ -5,8 +5,8 @@ import { Link, useNavigate } from "@/router";
 interface SearchInputProps {
   placeholder?: string;
   value?: string;
-  onChange?: (value: string) => void;
-  onSubmit?: (value: string) => void;
+  onChange?: (_value: string) => void;
+  onSubmit?: (_value: string) => void;
   className?: string;
   autoFocus?: boolean;
   showSuggestions?: boolean;

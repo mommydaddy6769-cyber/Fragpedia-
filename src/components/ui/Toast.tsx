@@ -2,18 +2,11 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { CheckCircle, AlertCircle, AlertTriangle, Info, X } from "lucide-react";
 import { useReducedMotion } from "@hooks/useReducedMotion";
-
-interface Toast {
-  id: string;
-  type: "success" | "error" | "warning" | "info";
-  title: string;
-  message?: string;
-  duration?: number | undefined;
-}
+import { useToast as useToastHook, type Toast } from "@hooks/useToast";
 
 interface ToastContainerProps {
   toasts: Toast[];
-  onRemove: (id: string) => void;
+  onRemove: (_id: string) => void;
 }
 
 const icons = {
@@ -30,8 +23,8 @@ const colors = {
   info: "border-blue-300 bg-blue-50 text-blue-800",
 };
 
-function ToastItem({ toast, onRemove, reducedMotion }: { toast: Toast; onRemove: (id: string) => void; reducedMotion: boolean }) {
-  const Icon = icons[toast.type];
+function ToastItem({ toast, onRemove, reducedMotion }: { toast: Toast; onRemove: (_id: string) => void; reducedMotion: boolean }) {
+  const Icon: React.ComponentType<any> = icons[toast.type as keyof typeof icons];
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -50,7 +43,7 @@ function ToastItem({ toast, onRemove, reducedMotion }: { toast: Toast; onRemove:
       className={`
         flex items-start gap-3 p-4 rounded-xl border shadow-lg
         animate-atelier-reveal ${reducedMotion ? "animate-none" : ""}
-        ${colors[toast.type]}
+        ${colors[toast.type as keyof typeof colors]}
       `}
       role="alert"
       aria-live="polite"
@@ -86,27 +79,4 @@ export function ToastContainer({ toasts, onRemove }: ToastContainerProps) {
   );
 }
 
-export function useToast() {
-  const [toasts, setToasts] = useState<Toast[]>([]);
-
-  const addToast = (toast: Omit<Toast, "id">) => {
-    const id = Math.random().toString(36).slice(2, 9);
-    setToasts((prev) => [...prev, { ...toast, id }]);
-    return id;
-  };
-
-  const removeToast = (id: string) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  };
-
-  const success = (title: string, message?: string, duration?: number) =>
-    addToast({ type: "success", title, message: message ?? "", duration });
-  const error = (title: string, message?: string, duration?: number) =>
-    addToast({ type: "error", title, message: message ?? "", duration });
-  const warning = (title: string, message?: string, duration?: number) =>
-    addToast({ type: "warning", title, message: message ?? "", duration });
-  const info = (title: string, message?: string, duration?: number) =>
-    addToast({ type: "info", title, message: message ?? "", duration });
-
-  return { toasts, addToast, removeToast, success, error, warning, info };
-}
+export { useToastHook as useToast };

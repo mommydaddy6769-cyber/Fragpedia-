@@ -1,0 +1,103 @@
+import js from "@eslint/js";
+import tseslint from "@typescript-eslint/eslint-plugin";
+import reactHooks from "eslint-plugin-react-hooks";
+import reactRefresh from "eslint-plugin-react-refresh";
+import tsParser from "@typescript-eslint/parser";
+
+export default [
+  { ignores: ["dist", "node_modules", "*.config.*", "*.lock", "src/__tests__", "src/config"] },
+  js.configs.recommended,
+  {
+    files: ["**/*.{ts,tsx}"],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "module",
+      parser: tsParser,
+      parserOptions: {
+        ecmaFeatures: { jsx: true },
+        project: "./tsconfig.json",
+        tsconfigRootDir: import.meta.dirname,
+      },
+      globals: {
+        React: "readonly",
+        window: "readonly",
+        document: "readonly",
+        localStorage: "readonly",
+        requestAnimationFrame: "readonly",
+        cancelAnimationFrame: "readonly",
+        clearInterval: "readonly",
+        setInterval: "readonly",
+        setTimeout: "readonly",
+        clearTimeout: "readonly",
+        navigator: "readonly",
+        console: "readonly",
+        HTMLElement: "readonly",
+        HTMLDivElement: "readonly",
+        HTMLInputElement: "readonly",
+        MouseEvent: "readonly",
+        KeyboardEvent: "readonly",
+        TouchEvent: "readonly",
+        MediaQueryList: "readonly",
+        MediaQueryListEvent: "readonly",
+        IntersectionObserver: "readonly",
+        IntersectionObserverEntry: "readonly",
+        SVGSVGElement: "readonly",
+        SVGPathElement: "readonly",
+        Element: "readonly",
+        Node: "readonly",
+        ResizeObserver: "readonly",
+        MatchMedia: "readonly",
+      },
+    },
+    settings: { react: { version: "19" } },
+    plugins: {
+      "react-hooks": reactHooks,
+      "react-refresh": reactRefresh,
+      "@typescript-eslint": tseslint,
+    },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      "react-refresh/only-export-components": "warn",
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+    },
+  },
+  {
+    files: [
+      "src/db/**/*.js",
+      "src/docs/**/*.js",
+      "src/index.js",
+      "src/middleware/**/*.js",
+      "src/repositories/**/*.js",
+      "src/routes/**/*.js",
+      "src/services/**/*.js",
+      "src/utils/**/*.js",
+      "src/config/**/*.js",
+    ],
+    languageOptions: {
+      ecmaVersion: "latest",
+      sourceType: "commonjs",
+      globals: {
+        require: "readonly",
+        module: "readonly",
+        exports: "readonly",
+        __dirname: "readonly",
+        __filename: "readonly",
+        process: "readonly",
+        console: "readonly",
+        setTimeout: "readonly",
+        clearTimeout: "readonly",
+        setInterval: "readonly",
+        clearInterval: "readonly",
+        Buffer: "readonly",
+        global: "readonly",
+        AbortController: "readonly",
+        URLSearchParams: "readonly",
+        URL: "readonly",
+        next: "readonly",
+      },
+    },
+    rules: {
+      "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+    },
+  },
+];

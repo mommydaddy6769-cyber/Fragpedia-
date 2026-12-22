@@ -78,7 +78,7 @@ export interface DropdownItem {
 export interface TabsProps {
   tabs: Tab[];
   activeTab: string;
-  onChange: (tabId: string) => void;
+  onChange: (_tabId: string) => void;
   variant?: "line" | "enclosed" | "soft";
   className?: string;
 }
@@ -107,14 +107,14 @@ export interface AccordionItem {
 export interface TableProps<T> {
   columns: TableColumn<T>[];
   data: T[];
-  keyExtractor: (item: T) => string;
+  keyExtractor: (_item: T) => string;
   sortable?: boolean;
-  onSort?: (column: string, direction: "asc" | "desc") => void;
+  onSort?: (_column: string, _direction: "asc" | "desc") => void;
   sortColumn?: string;
   sortDirection?: "asc" | "desc";
   selectable?: boolean;
   selectedKeys?: Set<string>;
-  onSelectionChange?: (keys: Set<string>) => void;
+  onSelectionChange?: (_keys: Set<string>) => void;
   loading?: boolean;
   emptyMessage?: string;
   className?: string;
@@ -123,7 +123,7 @@ export interface TableProps<T> {
 export interface TableColumn<T> {
   key: string;
   header: string;
-  render: (item: T) => React.ReactNode;
+  render: (_item: T) => React.ReactNode;
   sortable?: boolean;
   width?: string;
   align?: "left" | "center" | "right";
@@ -132,7 +132,7 @@ export interface TableColumn<T> {
 export interface PaginationProps {
   currentPage: number;
   totalPages: number;
-  onPageChange: (page: number) => void;
+  onPageChange: (_page: number) => void;
   showFirstLast?: boolean;
   showPrevNext?: boolean;
   maxPages?: number;

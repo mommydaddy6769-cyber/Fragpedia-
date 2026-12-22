@@ -26,12 +26,12 @@ interface RouteMatch {
 
 interface RouteProps {
   path: string;
-  element: ReactNode | ((match: RouteMatch) => ReactNode);
-  children?: ReactNode | ((match: RouteMatch) => ReactNode);
+  element: ReactNode | ((_match: RouteMatch) => ReactNode);
+  children?: ReactNode | ((_match: RouteMatch) => ReactNode);
 }
 
 interface RouterContextValue {
-  navigate: (path: string, options?: { replace?: boolean }) => void;
+  navigate: (_path: string, _options?: { replace?: boolean }) => void;
   location: Location;
   matches: RouteMatch[];
 }
@@ -98,8 +98,8 @@ export const Route: FC<RouteProps> = ({ path, element, children }) => {
   if (!match) return null;
 
   // Provide params to children via context if needed
-  const renderElement = typeof element === "function" ? (element as (match: RouteMatch) => ReactNode)(match) : element;
-  const renderChildren = children && typeof children === "function" ? (children as (match: RouteMatch) => ReactNode)(match) : children;
+  const renderElement = typeof element === "function" ? (element as (_match: RouteMatch) => ReactNode)(match) : element;
+  const renderChildren = children && typeof children === "function" ? (children as (_match: RouteMatch) => ReactNode)(match) : children;
 
   return (
     <>

@@ -8,7 +8,7 @@ interface NotePyramidProps {
   notes: { top: string[]; heart: string[]; base: string[] };
   fragranceId: string;
   selectedNote?: string;
-  onNoteSelect: (note: string, layer: "top" | "heart" | "base") => void;
+  onNoteSelect: (_note: string, _layer: "top" | "heart" | "base") => void;
   className?: string;
 }
 

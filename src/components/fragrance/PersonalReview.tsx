@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { Star, Heart } from "lucide-react";
 import { clsx } from "clsx";
-import type { PersonalReview, FragranceEntry } from "@typeDefs/fragrance";
+import type { PersonalReview as PersonalReviewType, FragranceEntry } from "@typeDefs/fragrance";
 import { formatDate } from "@utils/format";
 import { accentVariants } from "@design/tokens";
 import { MagneticButton } from "@components/ui/MagneticButton";
 
 interface PersonalReviewProps {
   fragrance: FragranceEntry;
-  userReview?: PersonalReview;
-  onSaveReview?: (review: Omit<PersonalReview, "id" | "createdAt">) => void;
+  userReview?: PersonalReviewType;
+  onSaveReview?: (_review: Omit<PersonalReviewType, "id" | "createdAt">) => void;
   editable?: boolean;
   className?: string;
 }

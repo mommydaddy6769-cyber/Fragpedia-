@@ -1,5 +1,4 @@
 // CSV export utility (PART 2.6, 8.6)
-const logger = require('../utils/logger');
 
 function escapeCsvField(field) {
   if (field === null || field === undefined) return '';

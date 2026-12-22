@@ -1,4 +1,4 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { accentVariants } from "@design/tokens";
 
@@ -44,7 +44,7 @@ export function Bottle3D({
 
   const variants = accentVariants(fragranceId);
   const baseColor: string = variants.base ?? "#D4A856";
-  const accentColor = new THREE.Color(baseColor);
+  const accentColor = useMemo(() => new THREE.Color(baseColor), [baseColor]);
 
   useEffect(() => {
     if (!containerRef.current) return;
@@ -274,7 +274,7 @@ export function Bottle3D({
       labelTexture.dispose();
       renderer.domElement.remove();
     };
-  }, [fragranceId, brand, name, topNote, size, interactive, variants]);
+  }, [fragranceId, brand, name, topNote, size, interactive, variants, baseColor, accentColor]);
 
   return (
     <div

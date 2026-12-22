@@ -20,7 +20,7 @@ interface FilterGroup {
 
 interface FilterPanelProps {
   filters: Record<string, string[]>;
-  onFiltersChange: (filters: Record<string, string[]>) => void;
+  onFiltersChange: (_filters: Record<string, string[]>) => void;
   groups: FilterGroup[];
   className?: string;
   title?: string;

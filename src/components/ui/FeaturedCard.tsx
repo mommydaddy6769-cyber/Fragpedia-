@@ -12,7 +12,7 @@ interface FeaturedCardProps {
   fragrance: FragranceEntry;
   variant?: "default" | "large" | "compact" | "collection";
   status?: "owned" | "tested" | "sampled" | "wishlist";
-  onStatusChange?: (status: "owned" | "tested" | "sampled" | "wishlist") => void;
+  onStatusChange?: (_status: "owned" | "tested" | "sampled" | "wishlist") => void;
   onRemove?: () => void;
   showActions?: boolean;
   className?: string;
