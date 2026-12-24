@@ -151,6 +151,17 @@ export function useLocation() {
   return useRouter().location;
 }
 
+export function useSearchParams(): [URLSearchParams, (_params: URLSearchParams | string, _options?: { replace?: boolean }) => void] {
+  const { navigate, location } = useRouter();
+  const setSearchParams = (params: URLSearchParams | string, options?: { replace?: boolean }) => {
+    const searchParams = params instanceof URLSearchParams ? params : new URLSearchParams(params);
+    const newSearch = searchParams.toString();
+    const newUrl = `${location.pathname}${newSearch ? `?${newSearch}` : ""}`;
+    navigate(newUrl, { replace: options?.replace ?? true });
+  };
+  return [new URLSearchParams(location.search), setSearchParams];
+}
+
 export function matchPathUtil(pattern: string, pathname: string): RouteMatch | null {
   return matchPath(pattern, pathname);
 }

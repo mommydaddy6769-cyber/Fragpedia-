@@ -16,6 +16,7 @@ interface FeaturedCardProps {
   onRemove?: () => void;
   showActions?: boolean;
   className?: string;
+  style?: React.CSSProperties | undefined;
 }
 
 export function FeaturedCard({
@@ -26,6 +27,7 @@ export function FeaturedCard({
   onRemove,
   showActions = true,
   className = "",
+  style,
 }: FeaturedCardProps) {
   const accentColor = `hsl(${fragrance.id.split("-").reduce((a, c) => a + c.length, 0) % 360}, 40%, 43%)`;
 
@@ -88,6 +90,7 @@ export function FeaturedCard({
         isLarge && "lg:col-span-2 lg:row-span-2",
         className
       )}
+      style={style}
     >
       <Link to={`/fragrance/${fragrance.slug}`} className="relative block focus-luxury">
         <div

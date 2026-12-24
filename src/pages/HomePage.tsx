@@ -1,8 +1,443 @@
-﻿export function HomePage() {
+﻿import { useState, useEffect } from "react";
+import { Sparkles, Search, ArrowRight, BookOpen, Droplets, Users, Award, ChevronRight } from "lucide-react";
+import { clsx } from "clsx";
+import { ThreeHeroCarousel } from "@components/hero/ThreeHeroCarousel";
+import { FeaturedCard } from "@components/ui/FeaturedCard";
+import { MagneticButton } from "@components/ui/MagneticButton";
+import { PaperSurface } from "@components/ui/PaperSurface";
+import { campaigns } from "@data/campaigns";
+import { initialFragrances } from "@data/initialFragrances";
+import { noteProfiles, getNoteFamilies } from "@data/noteProfiles";
+import { brands } from "@data/brands";
+import { useNavigate } from "@/router";
+
+const features = [
+  {
+    icon: Search,
+    title: "Intelligent Search",
+    description: "Natural language queries with fuzzy matching, aliases, and faceted filters. Find your scent in seconds.",
+  },
+  {
+    icon: Droplets,
+    title: "Scent Cloud Visualization",
+    description: "Notes float like molecules — click to highlight across pyramid, radar, and accord views.",
+  },
+  {
+    icon: BookOpen,
+    title: "Note Encyclopedia",
+    description: "14 curated note profiles with chemistry, origins, pairings, substitutes, and generative art.",
+  },
+  {
+    icon: Users,
+    title: "Community Journal",
+    description: "Log wears, rate longevity and projection, filter by season and occasion. Export your journey.",
+  },
+  {
+    icon: Award,
+    title: "Trust Layer",
+    description: "Verified sources, retailer pricing from 6 Indian retailers, and community consensus ratings.",
+  },
+  {
+    icon: Sparkles,
+    title: "Collection Manager",
+    description: "Track owned, tested, sampled, and wishlist. Bulk actions, CSV/JSON import-export.",
+  },
+];
+
+const howItWorks = [
+  { step: "01", title: "Discover", description: "Browse curated fragrances or search by note, brand, or mood. Our AI-enhanced search understands 'fresh citrus for summer office'." },
+  { step: "02", title: "Explore", description: "Dive into 3D bottles, interactive scent clouds, DNA radars, and accord timelines. Understand a fragrance before you buy." },
+  { step: "03", title: "Decide", description: "Compare up to 3 side-by-side, check real retailer prices, read community reviews, and add to your collection." },
+];
+
+const featuredFragrances = initialFragrances.slice(0, 4);
+
+const journalPreview = [
+  {
+    id: "j1",
+    fragrance: initialFragrances[0],
+    rating: 4.5,
+    longevity: 10,
+    projection: "Strong",
+    season: "autumn",
+    occasion: "evening",
+    notes: "The coffee opening is incredible — dark, roasted, almost gourmand. Settles into a beautiful vanilla-amber drydown that lasts 10+ hours on my skin. Perfect for cool evenings.",
+    wornDate: "2025-01-15",
+    createdAt: "2025-01-15T20:30:00Z",
+  },
+  {
+    id: "j2",
+    fragrance: initialFragrances[1],
+    rating: 4.8,
+    longevity: 12,
+    projection: "Enormous",
+    season: "winter",
+    occasion: "formal",
+    notes: "Khamrah Qahwa is a beast. The cinnamon-cardamom opening projects like crazy. Gets sweeter and creamier over time. Compliment magnet at formal events.",
+    wornDate: "2025-01-10",
+    createdAt: "2025-01-10T19:00:00Z",
+  },
+  {
+    id: "j3",
+    fragrance: initialFragrances[2],
+    rating: 4.2,
+    longevity: 8,
+    projection: "Moderate",
+    season: "spring",
+    occasion: "daytime",
+    notes: "Liquid Brun is my daily driver for spring. Fresh, green, slightly sweet. The violet leaf and iris give it elegance without being loud. Office-safe but interesting.",
+    wornDate: "2025-01-08",
+    createdAt: "2025-01-08T08:00:00Z",
+  },
+];
+
+const brandSpotlight = brands.slice(0, 4);
+
+const noteTeaser = noteProfiles.slice(0, 7);
+
+export function HomePage() {
+  const navigate = useNavigate();
+  const [currentCampaign, setCurrentCampaign] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentCampaign((prev) => (prev + 1) % campaigns.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const campaign = campaigns[currentCampaign];
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <h1 className="editorial-serif text-4xl sm:text-5xl text-ink">HomePage</h1>
-      <p className="mt-4 text-ash-600">Coming soon — PHASE 3 implementation</p>
+    <div className="space-y-16 sm:space-y-20 lg:space-y-24">
+      {/* Hero Section */}
+      <section aria-labelledby="hero-heading" className="relative">
+        <ThreeHeroCarousel fragrances={featuredFragrances} />
+        <div className="absolute inset-0 flex items-end justify-center pb-12 pointer-events-none">
+          <div className="pointer-events-auto text-center">
+            <MagneticButton
+              variant="primary"
+              size="lg"
+              onClick={() => navigate("/search")}
+              className="animate-atelier-reveal"
+            >
+              Explore Fragrances
+              <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
+            </MagneticButton>
+          </div>
+        </div>
+      </section>
+
+      {/* Campaign Banner */}
+      {campaign && (
+        <section aria-labelledby="campaign-heading" className="relative">
+          <PaperSurface className="relative overflow-hidden" style={{ background: "linear-gradient(135deg, var(--color-gold-50) 0%, var(--color-paper) 100%)" }}>
+            <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+              <div className="max-w-2xl animate-atelier-reveal">
+                <p className="font-mono text-[var(--text-mono-small)] text-gold-600 tracking-wider uppercase">
+                  {campaign.title.toUpperCase()}
+                </p>
+                <h2 id="campaign-heading" className="editorial-serif text-2xl sm:text-3xl text-ink mt-1 leading-tight">
+                  {campaign.description}
+                </h2>
+              </div>
+              <div className="flex items-center gap-4 flex-shrink-0 animate-atelier-reveal" style={{ animationDelay: "200ms" }}>
+                <MagneticButton variant="primary" onClick={() => navigate(`/search?campaign=${campaign.id}`)}>
+                  View Campaign
+                </MagneticButton>
+                <div className="hidden sm:flex items-center gap-2" role="tablist" aria-label="Campaign navigation">
+                  {campaigns.map((_, index) => (
+                    <button
+                      key={index}
+                      role="tab"
+                      aria-selected={index === currentCampaign}
+                      aria-label={`Campaign ${index + 1}`}
+                      onClick={() => setCurrentCampaign(index)}
+                      className={clsx(
+                        "w-2 h-2 rounded-full transition-all duration-300",
+                        index === currentCampaign ? "bg-gold-500 w-6" : "bg-ash-300 hover:bg-ash-400"
+                      )}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </PaperSurface>
+        </section>
+      )}
+
+      {/* Features Grid */}
+      <section aria-labelledby="features-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <header className="text-center mb-12 animate-atelier-reveal">
+          <h2 id="features-heading" className="editorial-serif text-3xl sm:text-4xl text-ink">
+            Why Fragpedia?
+          </h2>
+          <p className="mt-4 text-ash-600 max-w-2xl mx-auto leading-relaxed">
+            Built for fragrance enthusiasts who want depth, accuracy, and beauty. Every tool designed to help you understand scent before you commit.
+          </p>
+        </header>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {features.map((feature, index) => (
+            <PaperSurface
+              key={feature.title}
+              className="p-6 hover:shadow-xl transition-shadow duration-500 animate-atelier-reveal"
+              style={{ animationDelay: `${index * 100}ms` }}
+            >
+              <div className="w-12 h-12 rounded-xl bg-gold-50 flex items-center justify-center mb-4" aria-hidden="true">
+                <feature.icon className="w-6 h-6" style={{ color: "var(--color-gold-600)" }} />
+              </div>
+              <h3 className="font-display text-lg text-ink mb-2">{feature.title}</h3>
+              <p className="text-ash-600 leading-relaxed">{feature.description}</p>
+            </PaperSurface>
+          ))}
+        </div>
+      </section>
+
+      {/* Featured Fragrances */}
+      <section aria-labelledby="featured-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 animate-atelier-reveal">
+          <div>
+            <h2 id="featured-heading" className="editorial-serif text-3xl sm:text-4xl text-ink">
+              Featured Fragrances
+            </h2>
+            <p className="mt-2 text-ash-600">Curated selections from our community favorites</p>
+          </div>
+          <MagneticButton variant="ghost" size="sm" onClick={() => navigate("/search")}>
+            View All
+            <ChevronRight className="w-4 h-4 ml-1" aria-hidden="true" />
+          </MagneticButton>
+        </header>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {featuredFragrances.map((fragrance, index) => (
+            <FeaturedCard
+              key={fragrance.id}
+              fragrance={fragrance}
+              variant="large"
+              className="animate-atelier-reveal"
+              style={{ animationDelay: `${index * 100}ms` }}
+            />
+          ))}
+        </div>
+      </section>
+
+      {/* How It Works */}
+      <section aria-labelledby="how-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <header className="text-center mb-12 animate-atelier-reveal">
+          <h2 id="how-heading" className="editorial-serif text-3xl sm:text-4xl text-ink">
+            How It Works
+          </h2>
+          <p className="mt-4 text-ash-600 max-w-2xl mx-auto leading-relaxed">
+            Three steps to finding your signature scent — no guesswork, just knowledge.
+          </p>
+        </header>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {howItWorks.map((step, index) => (
+            <PaperSurface
+              key={step.step}
+              className="p-8 relative animate-atelier-reveal"
+              style={{ animationDelay: `${index * 150}ms` }}
+            >
+              <div className="absolute -top-3 left-8 w-10 h-10 rounded-full bg-gold-100 flex items-center justify-center font-mono text-gold-600 font-bold text-lg">
+                {step.step}
+              </div>
+              <div className="pt-6">
+                <h3 className="font-display text-xl text-ink mb-3">{step.title}</h3>
+                <p className="text-ash-600 leading-relaxed">{step.description}</p>
+              </div>
+            </PaperSurface>
+          ))}
+        </div>
+      </section>
+
+      {/* Community Journal Preview */}
+      <section aria-labelledby="journal-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 animate-atelier-reveal">
+          <div>
+            <h2 id="journal-heading" className="editorial-serif text-3xl sm:text-4xl text-ink">
+              Community Journal
+            </h2>
+            <p className="mt-2 text-ash-600">Real wears, real reviews, real people</p>
+          </div>
+          <MagneticButton variant="ghost" size="sm" onClick={() => navigate("/journal")}>
+            View Journal
+            <ChevronRight className="w-4 h-4 ml-1" aria-hidden="true" />
+          </MagneticButton>
+        </header>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {journalPreview.map((entry, index) => {
+            const fragrance = entry.fragrance;
+            return fragrance ? (
+              <PaperSurface
+                key={entry.id}
+                className="p-6 animate-atelier-reveal"
+                style={{ animationDelay: `${index * 100}ms` }}
+              >
+                <div className="flex items-start gap-3 mb-4">
+                  <img
+                    src={fragrance.images.bottle}
+                    alt=""
+                    className="w-16 h-16 rounded-lg object-cover shadow-md"
+                    aria-hidden="true"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="font-mono text-[var(--text-mono-small)] text-ash-500">{fragrance.brand}</p>
+                    <h3 className="font-display text-base text-ink truncate">{fragrance.name}</h3>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="font-display" style={{ color: "var(--color-gold-500)" }}>{entry.rating}/5</span>
+                      <span className="font-mono text-[var(--text-mono-small)] text-ash-500">{entry.longevity}h • {entry.projection}</span>
+                    </div>
+                  </div>
+                </div>
+                <p className="text-ash-700 leading-relaxed line-clamp-3 mb-4">{entry.notes}</p>
+                <div className="flex items-center gap-4 text-[var(--text-mono-small)] font-mono text-ash-500">
+                  <span>{entry.season} • {entry.occasion}</span>
+                  <span>Worn {new Date(entry.wornDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+                </div>
+              </PaperSurface>
+            ) : null;
+          })}
+        </div>
+      </section>
+
+      {/* Note Encyclopedia Teaser */}
+      <section aria-labelledby="notes-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 animate-atelier-reveal">
+          <div>
+            <h2 id="notes-heading" className="editorial-serif text-3xl sm:text-4xl text-ink">
+              Note Encyclopedia
+            </h2>
+            <p className="mt-2 text-ash-600">14 curated profiles — chemistry, origins, pairings, and generative art</p>
+          </div>
+          <MagneticButton variant="ghost" size="sm" onClick={() => navigate("/notes")}>
+            Explore Notes
+            <ChevronRight className="w-4 h-4 ml-1" aria-hidden="true" />
+          </MagneticButton>
+        </header>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4">
+          {noteTeaser.map((note, index) => (
+            <button
+              key={note.slug}
+              onClick={() => navigate(`/notes?note=${note.slug}`)}
+              className={clsx(
+                "group relative aspect-square rounded-xl overflow-hidden focus-luxury animate-atelier-reveal",
+                "before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-t before:from-ink/60 before:via-transparent before:to-transparent before:opacity-0 group-hover:before:opacity-100 before:transition-opacity"
+              )}
+              style={{ animationDelay: `${index * 50}ms`, "--note-hue": note.color } as React.CSSProperties}
+            >
+              <div className="absolute inset-0 bg-[hsl(var(--note-hue)_60%_45%)] opacity-20" aria-hidden="true" />
+              <img
+                src={`https://picsum.photos/seed/${note.slug}/200/200.jpg`}
+                alt=""
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                aria-hidden="true"
+              />
+              <div className="absolute bottom-0 left-0 right-0 p-3 text-center">
+                <p className="font-display text-sm text-paper drop-shadow-sm">{note.name}</p>
+                <p className="font-mono text-[var(--text-mono-small)] text-paper/80 capitalize">{note.family}</p>
+              </div>
+            </button>
+          ))}
+        </div>
+        <p className="mt-6 text-center text-ash-500 font-mono text-[var(--text-mono-small)]">
+          {noteProfiles.length} notes total • {getNoteFamilies().length} families
+        </p>
+      </section>
+
+      {/* Brand Spotlight */}
+      <section aria-labelledby="brands-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 animate-atelier-reveal">
+          <div>
+            <h2 id="brands-heading" className="editorial-serif text-3xl sm:text-4xl text-ink">
+              Brand Spotlight
+            </h2>
+            <p className="mt-2 text-ash-600">{brands.length}+ houses — from heritage to artisan</p>
+          </div>
+          <MagneticButton variant="ghost" size="sm" onClick={() => navigate("/search")}>
+            Browse All Brands
+            <ChevronRight className="w-4 h-4 ml-1" aria-hidden="true" />
+          </MagneticButton>
+        </header>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          {brandSpotlight.map((brand, index) => (
+            <button
+              key={brand.slug}
+              onClick={() => navigate(`/brand/${brand.slug}`)}
+              className="group w-full text-left focus-luxury"
+              style={{ animationDelay: `${index * 100}ms` }}
+            >
+              <PaperSurface
+                className="p-6 hover:shadow-xl transition-shadow duration-500 animate-atelier-reveal group-hover:shadow-xl"
+                withGrain
+              >
+                <div className="flex items-start gap-4">
+                  <div className="w-14 h-14 rounded-xl bg-gold-50 flex items-center justify-center flex-shrink-0 group-hover:bg-gold-100 transition-colors" aria-hidden="true">
+                    <Sparkles className="w-7 h-7" style={{ color: "var(--color-gold-600)" }} />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <h3 className="font-display text-lg text-ink truncate group-hover:text-gold-600 transition-colors">{brand.name}</h3>
+                    <p className="font-mono text-[var(--text-mono-small)] text-ash-500 mb-2">{brand.country} • Est. {brand.founded}</p>
+                    <p className="text-ash-600 text-sm line-clamp-2 mb-3">{brand.description}</p>
+                    <div className="flex flex-wrap gap-1">
+                      {Object.entries(brand.dna)
+                        .sort((a, b) => b[1] - a[1])
+                        .slice(0, 3)
+                        .map(([key, value]) => (
+                          <span
+                            key={key}
+                            className="px-2 py-0.5 bg-ash-100 text-ash-600 font-mono text-[var(--text-mono-small)] rounded-full"
+                          >
+                            {key} {value}%
+                          </span>
+                        ))}
+                    </div>
+                  </div>
+                </div>
+              </PaperSurface>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA / Newsletter */}
+      <section aria-labelledby="cta-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative">
+        <PaperSurface className="relative overflow-hidden p-12 sm:p-16 lg:p-20 text-center" style={{ background: "linear-gradient(135deg, var(--color-ink) 0%, var(--color-ash-900) 100%)" }}>
+          <div className="relative z-10 max-w-2xl mx-auto animate-atelier-reveal">
+            <Sparkles className="w-12 h-12 mx-auto mb-6" style={{ color: "var(--color-gold-400)" }} aria-hidden="true" />
+            <h2 id="cta-heading" className="editorial-serif text-3xl sm:text-4xl lg:text-5xl text-paper mb-4">
+              Ready to Find Your Scent?
+            </h2>
+            <p className="text-ash-300 mb-8 leading-relaxed">
+              Join thousands of fragrance enthusiasts. Build your collection, track your journey, and discover scents that tell your story.
+            </p>
+            <form className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" onSubmit={(e) => e.preventDefault()}>
+              <label htmlFor="email" className="sr-only">Email address</label>
+              <input
+                type="email"
+                id="email"
+                placeholder="Enter your email"
+                className="flex-1 px-4 py-3 bg-paper/10 border border-ash-700 rounded-lg text-paper placeholder-ash-500 focus-luxury font-sans"
+                required
+              />
+              <MagneticButton variant="primary" type="submit" size="lg">
+                Subscribe
+                <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
+              </MagneticButton>
+            </form>
+            <p className="mt-6 font-mono text-[var(--text-mono-small)] text-ash-500">
+              No spam. Unsubscribe anytime. <a href="/privacy" className="underline hover:text-gold-400">Privacy Policy</a>
+            </p>
+          </div>
+          {/* Decorative grain overlay */}
+          <div className="absolute inset-0 opacity-5 pointer-events-none" aria-hidden="true">
+            <svg viewBox="0 0 400 400" preserveAspectRatio="none" className="w-full h-full">
+              <filter id="noise">
+                <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch" />
+              </filter>
+              <rect width="100%" height="100%" filter="url(#noise)" />
+            </svg>
+          </div>
+        </PaperSurface>
+      </section>
     </div>
   );
 }
