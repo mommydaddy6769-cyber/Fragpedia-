@@ -1,4 +1,5 @@
 ﻿import { useState, useMemo, useEffect, useRef } from "react";
+import type p5 from "p5";
 import { ChevronLeft, Grid, List, Heart, Sparkles, FlaskConical, BookOpen, ChevronRight, Wine, Trophy } from "lucide-react";
 import { clsx } from "clsx";
 import { Link } from "@/router";
@@ -67,7 +68,7 @@ export function NoteEncyclopediaPage() {
 
   // Generative art canvas ref
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const p5InstanceRef = useRef<any>(null);
+  const p5InstanceRef = useRef<InstanceType<typeof p5> | null>(null);
 
   // Initialize p5.js for generative art
   useEffect(() => {
@@ -77,20 +78,20 @@ export function NoteEncyclopediaPage() {
     import("p5").then((p5Module) => {
       const p5 = p5Module.default;
 
-      const sketch = (p: any) => {
+      const sketch = (p: InstanceType<typeof p5>) => {
         let particles: any[] = [];
         let noiseOffset = 0;
 
         p.setup = () => {
           const canvas = p.createCanvas(canvasRef.current!.width, canvasRef.current!.height);
-          canvas.parent(canvasRef.current);
+          canvas.parent(canvasRef.current!);
           p.pixelDensity(1);
           p.noiseSeed(generativeSeed);
           p.randomSeed(generativeSeed);
 
           // Create initial particles
           const note = getNoteBySlug(selectedNote || "");
-          const hue = note?.color || 200;
+          const hue = typeof note?.color === "number" ? note.color : 200;
           const particleCount = 150;
 
           for (let i = 0; i < particleCount; i++) {
@@ -169,7 +170,7 @@ export function NoteEncyclopediaPage() {
   // Re-create p5 instance when note or seed changes
   useEffect(() => {
     if (p5InstanceRef.current) {
-      (p5InstanceRef.current as any).remove();
+      (p5InstanceRef.current as InstanceType<typeof p5>).remove();
       p5InstanceRef.current = null;
     }
   }, [selectedNote, generativeSeed]);
