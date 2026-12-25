@@ -382,7 +382,7 @@ export function FragranceDetailPage() {
             <PaperSurface className="p-6 sm:p-8">
               <h3 className="editorial-serif text-xl text-ink mb-6">Fragrance DNA Profile</h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-4">
-                {Object.entries(fragrance.dna).map(([axis, value]) => (
+                {Object.entries(fragrance.dna).map(([axis, value]: [string, number]) => (
                   <div key={axis} className="text-center">
                     <div className="relative h-24 w-24 mx-auto mb-2">
                       <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
@@ -421,7 +421,7 @@ export function FragranceDetailPage() {
             <PaperSurface className="p-6 sm:p-8">
               <h3 className="editorial-serif text-xl text-ink mb-6">Main Accords</h3>
               <div className="flex flex-wrap gap-2">
-                {fragrance.accords.slice(0, 8).map((accord) => (
+                {fragrance.accords.slice(0, 8).map((accord: { name: string; value: number }) => (
                   <Chip
                     key={accord.name}
                     label={accord.name}

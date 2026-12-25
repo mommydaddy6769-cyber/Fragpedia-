@@ -182,7 +182,7 @@ export function BrandPage() {
                         <p className="font-display text-ink group-hover:text-gold-600 transition-colors truncate">{fragrance.name}</p>
                         <p className="font-mono text-[var(--text-mono-small)] text-ash-500">{fragrance.concentration} • {fragrance.gender}</p>
                         <div className="flex flex-wrap gap-1 mt-1">
-                          {fragrance.accords.slice(0, 3).map((accord) => (
+                          {fragrance.accords.slice(0, 3).map((accord: { name: string; value: number }) => (
                             <Chip key={accord.name} variant="default" size="sm" className="font-mono text-[var(--text-mono-small)]" label={accord.name} />
                           ))}
                         </div>

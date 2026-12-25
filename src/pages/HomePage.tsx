@@ -300,7 +300,7 @@ export function HomePage() {
               >
                 <div className="flex items-start gap-4 mb-6">
                   <NoteIcon
-                    hue={typeof fragrance.id === "string" ? fragrance.id.split("-").reduce((a, c) => a + c.length, 0) % 360 : 200}
+                    hue={typeof fragrance.id === "string" ? fragrance.id.split("-").reduce((a: number, c: string) => a + c.length, 0) % 360 : 200}
                     size={48}
                   />
                   <div className="flex-1 min-w-0">
