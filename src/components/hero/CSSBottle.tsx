@@ -34,7 +34,7 @@ export function CSSBottle({
     lg: "w-40 h-72",
   };
 
-  const labelText = brand.toUpperCase().slice(0, 14);
+  const labelText = brand.slice(0, 14);
   const nameText = name.slice(0, 20);
 
   return (
@@ -122,8 +122,7 @@ export function CSSBottle({
           style={{ color: base, fontFamily: '"JetBrains Mono", monospace' }}
         >
           <p
-            className="text-xs font-bold tracking-widest uppercase mb-0.5"
-            style={{ letterSpacing: "0.15em" }}
+            className="text-xs font-bold tracking-tight mb-1"
           >
             {labelText}
           </p>
@@ -131,7 +130,7 @@ export function CSSBottle({
             {nameText}
           </p>
           {topNote && (
-            <p className="text-[8px] mt-0.5 opacity-70" style={{ fontFamily: '"JetBrains Mono", monospace' }}>
+            <p className="text-[var(--text-mono-small)] mt-1 opacity-70" style={{ fontFamily: '"JetBrains Mono", monospace' }}>
               {topNote.slice(0, 16)}
             </p>
           )}

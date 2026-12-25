@@ -7,6 +7,7 @@ import { PaperSurface } from "@components/ui/PaperSurface";
 import { Chip } from "@components/ui/Chip";
 import { Modal } from "@components/ui/Modal";
 import { SearchInput } from "@components/ui/SearchInput";
+import { ImageFallback } from "@components/ui/ImageFallback";
 import { exportComparisonToCsv, downloadCsv } from "@utils/export";
 import { accentVariants } from "@design/tokens";
 import { useLocalStorage } from "@hooks/useLocalStorage";
@@ -116,7 +117,7 @@ export function ComparePage() {
       return (
         <div className="flex items-center gap-1" style={{ color: "var(--color-gold-500)" }}>
           <Star className="w-4 h-4" fill="currentColor" />
-          <span className="font-display">{value.toFixed(1)}</span>
+          <span className="font-mono">{value.toFixed(1)}</span>
         </div>
       );
     }
@@ -246,7 +247,7 @@ export function ComparePage() {
                 <Plus className="w-4 h-4 mr-1" />
                 Add Fragrance
                 {compareIds.length >= 0 && (
-                  <span className="ml-2 px-2 py-0.5 bg-ash-100 rounded-full font-mono text-[var(--text-mono-small)]">
+                  <span className="ml-2 px-2 py-1 bg-ash-100 rounded-full font-mono text-[var(--text-mono-small)]">
                     {compareIds.length}/3
                   </span>
                 )}
@@ -266,7 +267,7 @@ export function ComparePage() {
                     style={{ "--accent-color": variants.base } as React.CSSProperties}
                   >
                     <span className="font-mono text-[var(--text-mono-small)] text-ash-500">{index + 1}.</span>
-                    <img src={fragrance.images.bottle} alt="" className="w-8 h-8 rounded object-cover" />
+                    <ImageFallback src={fragrance.images.bottle} alt="" className="w-8 h-8 rounded inline-block" placeholderClassName="w-8 h-8 rounded flex flex-col items-center justify-center" />
                     <div className="min-w-0">
                       <p className="font-display text-sm text-ink truncate">{fragrance.name}</p>
                       <p className="font-mono text-[var(--text-mono-small)] text-ash-500 truncate">{fragrance.brand}</p>
@@ -339,7 +340,7 @@ export function ComparePage() {
                 <table className="w-full" role="table">
                   <thead>
                     <tr className="border-b border-ash-200 bg-ash-50">
-                      <th className="w-48 px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider sticky left-0 bg-ash-50 z-10">
+                      <th className="w-48 px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight sticky left-0 bg-ash-50 z-10">
                         Attribute
                       </th>
                       {compareFragrances.map((fragrance, index) => {
@@ -347,7 +348,7 @@ export function ComparePage() {
                         return (
                           <th key={fragrance.id} className="w-[280px] px-4 py-3 text-left relative sticky" style={{ left: `${48 + index * 280}px` }} aria-label={fragrance.name}>
                             <div className="flex items-center gap-2" style={{ "--accent-color": variants.base } as React.CSSProperties}>
-                              <img src={fragrance.images.bottle} alt="" className="w-10 h-10 rounded object-cover" />
+                              <ImageFallback src={fragrance.images.bottle} alt="" className="w-10 h-10 rounded inline-block" placeholderClassName="w-10 h-10 rounded flex flex-col items-center justify-center" />
                               <div className="min-w-0">
                                 <p className="font-display text-sm text-ink truncate">{fragrance.name}</p>
                                 <p className="font-mono text-[var(--text-mono-small)] text-ash-500 truncate">{fragrance.brand}</p>
@@ -454,13 +455,13 @@ export function ComparePage() {
                     style={{ "--accent-color": variants.base } as React.CSSProperties}
                     onClick={() => handleAddFragrance(fragrance)}
                   >
-                    <img src={fragrance.images.bottle} alt="" className="w-16 h-16 rounded-lg object-cover" />
+                    <ImageFallback src={fragrance.images.bottle} alt="" className="w-16 h-16 rounded-lg inline-block" placeholderClassName="w-16 h-16 rounded-lg flex flex-col items-center justify-center" />
                     <div className="flex-1 min-w-0">
                       <p className="font-mono text-[var(--text-mono-small)] text-ash-500 truncate">{fragrance.brand}</p>
                       <h3 className="font-display text-sm text-ink truncate">{fragrance.name}</h3>
                       <div className="flex items-center gap-2 mt-1">
-                        <span className="px-2 py-0.5 bg-ash-100 text-ash-600 font-mono text-[var(--text-mono-small)] rounded-full">{fragrance.concentration}</span>
-                        <span className="px-2 py-0.5 bg-ash-100 text-ash-600 font-mono text-[var(--text-mono-small)] rounded-full">{fragrance.gender}</span>
+                        <span className="px-2 py-1 bg-ash-100 text-ash-600 font-mono text-[var(--text-mono-small)] rounded-full">{fragrance.concentration}</span>
+                        <span className="px-2 py-1 bg-ash-100 text-ash-600 font-mono text-[var(--text-mono-small)] rounded-full">{fragrance.gender}</span>
                       </div>
                     </div>
                     <Plus className="w-5 h-5 text-ash-400 hover:text-gold-500 transition-colors" />

@@ -121,7 +121,7 @@ export function NotePyramid({
                   key={`${layer.key}-${note}`}
                   onClick={() => handleNoteClick({ note, layer: layer.key, index: noteIndex, color: layer.color, textColor: noteData?.textColor || "#141210", delay: 0 })}
                   className={clsx(
-                    "font-mono tracking-tight rounded-full px-3 py-1.5 transition-all duration-base ease-standard",
+                    "font-mono tracking-tight rounded-full px-3 py-2 transition-all duration-base ease-standard",
                     "focus-luxury",
                     isSelected
                       ? "scale-110 ring-2 ring-gold-500 shadow-lg"
@@ -149,7 +149,7 @@ export function NotePyramid({
           {layers.map((layer) => (
             <span
               key={layer.key}
-              className="font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider"
+              className="font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight"
               style={{
                 top: layer.key === "top" ? "2%" : layer.key === "heart" ? "35%" : "75%",
                 transform: "translateY(-50%)",

@@ -1,4 +1,4 @@
-﻿import { useState, useMemo } from "react";
+﻿import { useState, useMemo, useEffect } from "react";
 import { Search, X, Download, Plus, Edit, Trash2, Calendar, Star, Sun, Cloud, Droplets, Snowflake, Flame, Briefcase, Heart, Coffee, Moon, FileText, Clock, Check, ChevronRight } from "lucide-react";
 import { clsx } from "clsx";
 import { Link } from "@/router";
@@ -8,6 +8,7 @@ import { PaperSurface } from "@components/ui/PaperSurface";
 import { Chip } from "@components/ui/Chip";
 import { Modal } from "@components/ui/Modal";
 import { SearchInput } from "@components/ui/SearchInput";
+import { ImageFallback } from "@components/ui/ImageFallback";
 import { exportJournalToCsv, downloadCsv } from "@utils/export";
 import { formatDate } from "@utils/format";
 import { accentVariants } from "@design/tokens";
@@ -55,6 +56,14 @@ export function JournalPage() {
   });
   const [sortBy, setSortBy] = useState<"date" | "rating" | "longevity" | "projection">("date");
   const [showLogModal, setShowLogModal] = useState(false);
+  const [modalSearchQuery, setModalSearchQuery] = useState("");
+
+  useEffect(() => {
+    if (showLogModal) {
+      setModalSearchQuery("");
+      setSelectedFragrance(null);
+    }
+  }, [showLogModal]);
   const [editingEntry, setEditingEntry] = useState<JournalEntry | null>(null);
   const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
   const [selectedFragrance, setSelectedFragrance] = useState<FragranceEntry | null>(null);
@@ -203,27 +212,27 @@ export function JournalPage() {
           {journal.length > 0 && (
             <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
               <PaperSurface className="p-4 text-center">
-                <p className="font-display text-2xl text-ink">{stats.totalEntries}</p>
+                <p className="font-mono text-2xl text-ink">{stats.totalEntries}</p>
                 <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Total Wears</p>
               </PaperSurface>
               <PaperSurface className="p-4 text-center">
-                <p className="font-display text-2xl text-ink" style={{ color: "var(--color-gold-600)" }}>{stats.avgRating.toFixed(1)}</p>
+                <p className="font-mono text-2xl text-ink" style={{ color: "var(--color-gold-600)" }}>{stats.avgRating.toFixed(1)}</p>
                 <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Avg Rating</p>
               </PaperSurface>
               <PaperSurface className="p-4 text-center">
-                <p className="font-display text-2xl text-ink">{stats.avgLongevity.toFixed(1)}h</p>
+                <p className="font-mono text-2xl text-ink">{stats.avgLongevity.toFixed(1)}h</p>
                 <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Avg Longevity</p>
               </PaperSurface>
               <PaperSurface className="p-4 text-center">
-                <p className="font-display text-2xl text-ink">{stats.avgProjection.toFixed(1)}</p>
+                <p className="font-mono text-2xl text-ink">{stats.avgProjection.toFixed(1)}</p>
                 <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Avg Projection</p>
               </PaperSurface>
               <PaperSurface className="p-4 text-center">
-                <p className="font-display text-2xl text-ink">{Object.keys(stats.seasonBreakdown).length}</p>
+                <p className="font-mono text-2xl text-ink">{Object.keys(stats.seasonBreakdown).length}</p>
                 <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Seasons Worn</p>
               </PaperSurface>
               <PaperSurface className="p-4 text-center">
-                <p className="font-display text-2xl text-ink">{Object.keys(stats.occasionBreakdown).length}</p>
+                <p className="font-mono text-2xl text-ink">{Object.keys(stats.occasionBreakdown).length}</p>
                 <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Occasions</p>
               </PaperSurface>
             </div>
@@ -281,13 +290,6 @@ export function JournalPage() {
           {/* Sidebar Filters */}
           <aside className="lg:w-64 flex-shrink-0 hidden lg:block">
             <PaperSurface className="p-6 sticky top-24 space-y-6 animate-atelier-reveal">
-              <SearchInput
-                value={searchQuery}
-                onChange={setSearchQuery}
-                placeholder="Search journal..."
-                className="w-full"
-              />
-
               <div>
                 <label className="block font-mono text-[var(--text-mono-small)] text-ash-600 mb-3">Rating</label>
                 <div className="flex flex-wrap gap-2">
@@ -299,7 +301,7 @@ export function JournalPage() {
                         onChange={() => toggleFilter("rating", r)}
                         className="sr-only peer"
                       />
-                      <span className={clsx("px-3 py-1.5 rounded-full text-sm font-mono transition-colors", filters.rating.includes(r) ? "bg-ink text-paper" : "bg-ash-100 text-ash-600 hover:bg-ash-200 peer-checked:bg-ink peer-checked:text-paper")}>
+                      <span className={clsx("px-3 py-2 rounded-full text-sm font-mono transition-colors", filters.rating.includes(r) ? "bg-ink text-paper" : "bg-ash-100 text-ash-600 hover:bg-ash-200 peer-checked:bg-ink peer-checked:text-paper")}>
                         {r}★
                       </span>
                     </label>
@@ -451,7 +453,7 @@ export function JournalPage() {
                           style={{ animationDelay: `${Math.min(index, 20) * 50}ms`, "--accent-color": variants.base } as React.CSSProperties}
                         >
                           <Link to={`/fragrance/${entry.fragrance.slug}`} className="flex-shrink-0">
-                            <img src={entry.fragrance.images.bottle} alt="" className="w-20 h-20 rounded-lg object-cover shadow-md" />
+                            <ImageFallback src={entry.fragrance.images.bottle} alt="" className="w-20 h-20 rounded-lg shadow-md inline-block" placeholderClassName="w-20 h-20 rounded-lg flex flex-col items-center justify-center" />
                           </Link>
                           <div className="flex-1 min-w-0">
                             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -469,14 +471,14 @@ export function JournalPage() {
                                 </div>
                                 <button
                                   onClick={() => setEditingEntry(entry)}
-                                  className="p-1.5 text-ash-400 hover:text-ink transition-colors"
+                                  className="p-2 text-ash-400 hover:text-ink transition-colors"
                                   aria-label="Edit entry"
                                 >
                                   <Edit className="w-4 h-4" />
                                 </button>
                                 <button
                                   onClick={() => handleDeleteEntry(entry.id)}
-                                  className="p-1.5 text-ash-400 hover:text-red-500 transition-colors"
+                                  className="p-2 text-ash-400 hover:text-red-500 transition-colors"
                                   aria-label="Delete entry"
                                 >
                                   <Trash2 className="w-4 h-4" />
@@ -522,16 +524,16 @@ export function JournalPage() {
                       <table className="w-full" role="table">
                         <thead>
                           <tr className="border-b border-ash-200 bg-ash-50">
-                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Fragrance</th>
-                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Date</th>
-                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Rating</th>
-                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Longevity</th>
-                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Projection</th>
-                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Weather</th>
-                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Season</th>
-                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Occasion</th>
-                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Notes</th>
-                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Actions</th>
+                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Fragrance</th>
+                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Date</th>
+                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Rating</th>
+                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Longevity</th>
+                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Projection</th>
+                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Weather</th>
+                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Season</th>
+                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Occasion</th>
+                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Notes</th>
+                            <th className="px-4 py-3 text-left font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Actions</th>
                           </tr>
                         </thead>
                         <tbody>
@@ -563,10 +565,10 @@ export function JournalPage() {
                               <td className="px-4 py-3 text-ash-700 max-w-xs truncate">{entry.notes || "—"}</td>
                               <td className="px-4 py-3">
                                 <div className="flex items-center gap-2">
-                                  <button onClick={() => setEditingEntry(entry)} className="p-1.5 text-ash-400 hover:text-ink transition-colors" aria-label="Edit">
+                                  <button onClick={() => setEditingEntry(entry)} className="p-2 text-ash-400 hover:text-ink transition-colors" aria-label="Edit">
                                     <Edit className="w-4 h-4" />
                                   </button>
-                                  <button onClick={() => handleDeleteEntry(entry.id)} className="p-1.5 text-ash-400 hover:text-red-500 transition-colors" aria-label="Delete">
+                                  <button onClick={() => handleDeleteEntry(entry.id)} className="p-2 text-ash-400 hover:text-red-500 transition-colors" aria-label="Delete">
                                     <Trash2 className="w-4 h-4" />
                                   </button>
                                 </div>
@@ -597,15 +599,15 @@ export function JournalPage() {
             <div>
               <SearchInput
                 placeholder="Search for a fragrance..."
-                onChange={setSearchQuery}
-                value={searchQuery}
+                onChange={setModalSearchQuery}
+                value={modalSearchQuery}
                 autoFocus
               />
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 max-h-96 overflow-y-auto">
                 {initialFragrances
                   .filter((f) =>
-                    f.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                    f.brand.toLowerCase().includes(searchQuery.toLowerCase())
+                    f.name.toLowerCase().includes(modalSearchQuery.toLowerCase()) ||
+                    f.brand.toLowerCase().includes(modalSearchQuery.toLowerCase())
                   )
                   .slice(0, 20)
                   .map((fragrance) => {
@@ -617,7 +619,7 @@ export function JournalPage() {
                         className="p-4 flex items-center gap-4 text-left transition-all hover:shadow-lg focus-luxury"
                         style={{ "--accent-color": variants.base } as React.CSSProperties}
                       >
-                        <img src={fragrance.images.bottle} alt="" className="w-16 h-16 rounded-lg object-cover" />
+                        <ImageFallback src={fragrance.images.bottle} alt="" className="w-16 h-16 rounded-lg inline-block" placeholderClassName="w-16 h-16 rounded-lg flex flex-col items-center justify-center" />
                         <div className="flex-1 min-w-0">
                           <p className="font-mono text-[var(--text-mono-small)] text-ash-500 truncate">{fragrance.brand}</p>
                           <h3 className="font-display text-sm text-ink truncate">{fragrance.name}</h3>
@@ -645,7 +647,7 @@ export function JournalPage() {
               });
             }} className="space-y-6">
               <div className="flex items-center gap-4 p-4 bg-ash-50 rounded-xl">
-                <img src={selectedFragrance.images.bottle} alt="" className="w-16 h-16 rounded-lg object-cover" />
+                <ImageFallback src={selectedFragrance.images.bottle} alt="" className="w-16 h-16 rounded-lg inline-block" placeholderClassName="w-16 h-16 rounded-lg flex flex-col items-center justify-center" />
                 <div className="flex-1">
                   <Link to={`/fragrance/${selectedFragrance.slug}`} className="font-display text-lg text-ink hover:text-gold-600">
                     {selectedFragrance.name}

@@ -1,7 +1,7 @@
 ﻿// ============================================================================
 // FRAGPEDIA 2 — Dependency-Free History API Router
 // ============================================================================
-// Features: Router, Route, Link, useParams, useNavigate, matchPath
+// Features: Router, Route, Link, useParams, useNavigate, useLocation, useSearchParams, matchPath
 // Link renders real <a href> — natively keyboard accessible
 // Supports :param capture, optional params, wildcards
 // No react-router-dom — zero dependencies
@@ -13,6 +13,8 @@ import {
   useEffect,
   useState,
   useMemo,
+  useCallback,
+  useRef,
   ReactNode,
   FC,
   ComponentPropsWithoutRef,
@@ -22,6 +24,7 @@ import {
 interface RouteMatch {
   params: Record<string, string>;
   pathname: string;
+  pattern: string;
 }
 
 interface RouteProps {
@@ -34,6 +37,7 @@ interface RouterContextValue {
   navigate: (_path: string, _options?: { replace?: boolean }) => void;
   location: Location;
   matches: RouteMatch[];
+  registerPattern: (_pattern: string) => void;
 }
 
 const RouterContext = createContext<RouterContextValue | null>(null);
@@ -57,6 +61,7 @@ function matchPath(pattern: string, pathname: string): RouteMatch | null {
   return {
     params: match.groups || {},
     pathname,
+    pattern,
   };
 }
 
@@ -67,33 +72,78 @@ interface RouterProps {
 
 export const Router: FC<RouterProps> = ({ children }) => {
   const [location, setLocation] = useState<Location>(window.location);
+  const [matches, setMatches] = useState<RouteMatch[]>([]);
+  const patternsRef = useRef<string[]>([]);
 
-  const navigate = (path: string, options?: { replace?: boolean }) => {
-    if (options?.replace) {
-      window.history.replaceState({}, "", path);
-    } else {
-      window.history.pushState({}, "", path);
-    }
-    setLocation(window.location);
-  };
+  // Recompute every route's match against the current URL
+  const recomputeMatches = useCallback(() => {
+    setMatches((prev) => {
+      const next = patternsRef.current
+        .map((pattern) => matchPath(pattern, location.pathname))
+        .filter((match): match is RouteMatch => match !== null);
+
+      const unchanged =
+        prev.length === next.length &&
+        prev.every((m, i) => {
+          const other = next[i]!;
+          return m.pattern === other.pattern && m.pathname === other.pathname;
+        });
+      return unchanged ? prev : next;
+    });
+  }, [location.pathname]);
 
   useEffect(() => {
-    const onPopState = () => setLocation(window.location);
+    recomputeMatches();
+  }, [recomputeMatches]);
+
+  const registerPattern = useCallback((pattern: string) => {
+    if (!patternsRef.current.includes(pattern)) {
+      patternsRef.current.push(pattern);
+      recomputeMatches();
+    }
+  }, [recomputeMatches]);
+
+  const navigate = useCallback(
+    (path: string, options?: { replace?: boolean }) => {
+      if (options?.replace) {
+        window.history.replaceState({}, "", path);
+      } else {
+        window.history.pushState({}, "", path);
+      }
+      // window.location is a stable singleton — setLocation(window.location) would
+      // be skipped by React's Object.is bailout. Always pass a fresh object so the
+      // URL change triggers a re-render everywhere the router is consumed.
+      setLocation({ ...window.location });
+      window.scrollTo(0, 0);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    const onPopState = () => {
+      setLocation({ ...window.location });
+    };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
   }, []);
 
-  const value = useMemo(() => ({ navigate, location, matches: [] }), [location]);
-
-  return (
-    <RouterContext.Provider value={value}>{children}</RouterContext.Provider>
+  const value = useMemo(
+    () => ({ navigate, location, matches, registerPattern }),
+    [navigate, location, matches, registerPattern],
   );
+
+  return <RouterContext.Provider value={value}>{children}</RouterContext.Provider>;
 };
 
 // Route — renders element if path matches
 export const Route: FC<RouteProps> = ({ path, element, children }) => {
-  const { location } = useRouter();
+  const { location, registerPattern } = useRouter();
   const match = useMemo(() => matchPath(path, location.pathname), [path, location.pathname]);
+
+  // Tell the router this route exists so useParams() can see it
+  useEffect(() => {
+    registerPattern(path);
+  }, [path, registerPattern]);
 
   if (!match) return null;
 
@@ -140,7 +190,11 @@ export const Link: FC<LinkProps> = ({ to, replace, onClick, ...props }) => {
 // Hooks
 export function useParams(): Record<string, string> {
   const { matches } = useRouter();
-  return matches[matches.length - 1]?.params || {};
+  // Wildcard ("*") matches every URL — ignore it when resolving params so a
+  // specific :param route wins, falling back to empty params otherwise.
+  const nonWildcard = matches.filter((m) => m.pattern !== "*");
+  const last = nonWildcard[nonWildcard.length - 1];
+  return last ? last.params : {};
 }
 
 export function useNavigate() {

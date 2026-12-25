@@ -17,10 +17,10 @@ interface ModalProps {
 }
 
 const sizeStyles = {
-  sm: "max-w-md",
-  md: "max-w-lg",
-  lg: "max-w-2xl",
-  xl: "max-w-4xl",
+  sm: "max-w-[90vw] sm:max-w-md",
+  md: "max-w-[90vw] sm:max-w-lg",
+  lg: "max-w-[90vw] sm:max-w-2xl",
+  xl: "max-w-[90vw] sm:max-w-4xl",
   full: "max-w-[90vw]",
 };
 
@@ -67,7 +67,7 @@ export function Modal({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-modal flex items-center justify-center p-4"
+      className="fixed inset-0 z-modal flex items-center justify-center px-4 sm:px-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby={title ? "modal-title" : undefined}
@@ -88,7 +88,7 @@ export function Modal({
         `}
       >
         {(title || description || showCloseButton) && (
-          <div className="flex items-start justify-between px-6 py-4 border-b border-ash-200">
+          <div className="flex items-start justify-between px-4 sm:px-6 py-4 border-b border-ash-200">
             <div>
               {title && (
                 <h2 id="modal-title" className="font-display text-xl text-ink">
@@ -110,7 +110,7 @@ export function Modal({
             )}
           </div>
         )}
-        <div className="px-6 py-4">{children}</div>
+        <div className="px-4 sm:px-6 py-4">{children}</div>
       </div>
     </div>
   );

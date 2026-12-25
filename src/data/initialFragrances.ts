@@ -386,8 +386,7 @@ export function searchFragrances(fragrances: FragranceEntry[], options: SearchOp
       if (!options.notes.some((n) => allNotes.some((nn) => nn.toLowerCase().includes(n.toLowerCase())))) return false;
     }
     if (options.seasons?.length) {
-      const seasonRatings = Object.values(f.seasons);
-      if (!options.seasons.some((s) => seasonRatings.includes(s as any))) return false;
+      if (!options.seasons.some((s) => f.seasons[s as keyof typeof f.seasons])) return false;
     }
     if (options.projection?.length) {
       if (!options.projection.includes(f.longevity.projection)) return false;

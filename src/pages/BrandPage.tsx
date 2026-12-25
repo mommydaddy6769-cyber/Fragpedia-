@@ -5,6 +5,7 @@ import { brands, getBrandBySlug } from "@data/brands";
 import { initialFragrances, getFragrancesByBrand } from "@data/initialFragrances";
 import { FeaturedCard } from "@components/ui/FeaturedCard";
 import { MagneticButton } from "@components/ui/MagneticButton";
+import { ImageFallback } from "@components/ui/ImageFallback";
 import { PaperSurface } from "@components/ui/PaperSurface";
 import { Chip } from "@components/ui/Chip";
 import { accentVariants } from "@design/tokens";
@@ -53,7 +54,7 @@ export function BrandPage() {
                 <Sparkles className="w-10 h-10" style={{ color: "var(--color-gold-600)" }} />
               </div>
               <div>
-                <p className="font-mono text-[var(--text-mono-small)] text-gold-600 tracking-wider uppercase">{brand.country}</p>
+                <p className="font-mono text-[var(--text-mono-small)] text-gold-600 tracking-tight capitalize">{brand.country}</p>
                 <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Established {brand.founded}</p>
               </div>
             </div>
@@ -111,7 +112,7 @@ export function BrandPage() {
                       />
                     </svg>
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <span className="font-display text-xl" style={{ color: variants.base }}>{value}%</span>
+                      <span className="font-mono text-xl" style={{ color: variants.base }}>{value}%</span>
                     </div>
                   </div>
                   <p className="font-mono text-[var(--text-mono-small)] text-ash-600">{axis}</p>
@@ -177,7 +178,7 @@ export function BrandPage() {
                       style={{ animationDelay: `${Math.min(index, 20) * 30}ms`, "--accent-color": v.base } as React.CSSProperties}
                     >
                       <div className="w-10 h-10 rounded-lg bg-gold-100 flex items-center justify-center flex-shrink-0 font-mono text-[var(--text-mono)] font-bold" style={{ color: v.base }}>{fragrance.year || "—"}</div>
-                      <img src={fragrance.images.bottle} alt="" className="w-16 h-16 rounded-lg object-cover" />
+                      <ImageFallback src={fragrance.images.bottle} alt="" className="w-16 h-16 rounded-lg inline-block" placeholderClassName="w-16 h-16 rounded-lg flex flex-col items-center justify-center" />
                       <div className="flex-1 min-w-0">
                         <p className="font-display text-ink group-hover:text-gold-600 transition-colors truncate">{fragrance.name}</p>
                         <p className="font-mono text-[var(--text-mono-small)] text-ash-500">{fragrance.concentration} • {fragrance.gender}</p>
@@ -189,7 +190,7 @@ export function BrandPage() {
                       </div>
                       <div className="flex items-center gap-2 text-ash-500 group-hover:text-ink transition-colors">
                         <Star className="w-4 h-4" fill="currentColor" style={{ color: "var(--color-gold-500)" }} />
-                        <span className="font-display">{fragrance.communityRating?.toFixed(1) || "—"}</span>
+                        <span className="font-mono">{fragrance.communityRating?.toFixed(1) || "—"}</span>
                       </div>
                       <ChevronRight className="w-5 h-5 text-ash-400 group-hover:text-ink transition-colors" />
                     </Link>
@@ -224,7 +225,7 @@ export function BrandPage() {
                       .sort((a, b) => b[1] - a[1])
                       .slice(0, 3)
                       .map(([key, value]) => (
-                        <span key={key} className="px-2 py-0.5 bg-ash-100 text-ash-600 font-mono text-[var(--text-mono-small)] rounded-full">{key} {value}%</span>
+                        <span key={key} className="px-2 py-1 bg-ash-100 text-ash-600 font-mono text-[var(--text-mono-small)] rounded-full">{key} {value}%</span>
                       ))}
                   </div>
                 </Link>

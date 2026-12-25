@@ -91,7 +91,7 @@ export function ScentCloud({
             onClick={() => handleNoteClick(cloudNote)}
             className={clsx(
               "absolute pointer-events-auto transition-all duration-base ease-standard",
-              "font-mono tracking-tight rounded-full px-3 py-1.5",
+              "font-mono tracking-tight rounded-full px-3 py-2",
               "border border-current/20",
               "focus-luxury",
               reducedMotion ? "" : "animate-pulse-subtle",

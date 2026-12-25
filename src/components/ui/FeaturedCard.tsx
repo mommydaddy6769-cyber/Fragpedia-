@@ -4,6 +4,7 @@ import { clsx } from "clsx";
 import { MagneticButton } from "./MagneticButton";
 import { Chip } from "./Chip";
 import { CardSurface } from "./PaperSurface";
+import { ImageFallback } from "./ImageFallback";
 import type { FragranceEntry } from "@typeDefs/fragrance";
 import { formatPrice } from "@utils/format";
 import { getStatusLabel, getStatusChipVariant } from "@utils/fragranceHelpers";
@@ -45,14 +46,7 @@ export function FeaturedCard({
           className="w-16 h-20 flex-shrink-0 rounded-md overflow-hidden bg-ash-100 relative"
           style={{ backgroundImage: `linear-gradient(135deg, ${accentColor}22, transparent)` }}
         >
-          {fragrance.images.bottle && (
-            <img
-              src={fragrance.images.bottle}
-              alt=""
-              className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity"
-              loading="lazy"
-            />
-          )}
+          <ImageFallback src={fragrance.images.bottle} alt="" className="w-full h-full block" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-display text-sm text-ink truncate">{fragrance.name}</p>
@@ -75,7 +69,7 @@ export function FeaturedCard({
           </div>
         </div>
         <div className="text-right">
-          <p className="font-display text-sm text-ink">{formatPrice(fragrance.pricing.priceRange.min)}</p>
+          <p className="font-mono text-sm text-ink">{formatPrice(fragrance.pricing.priceRange.min)}</p>
           <p className="font-mono text-[var(--text-mono-small)] text-ash-500">/100ml</p>
         </div>
       </Link>
@@ -97,14 +91,7 @@ export function FeaturedCard({
           className="aspect-[3/4] bg-ash-50 relative overflow-hidden"
           style={{ backgroundImage: `linear-gradient(135deg, ${accentColor}15, transparent)` }}
         >
-          {fragrance.images.bottle && (
-            <img
-              src={fragrance.images.bottle}
-              alt=""
-              className="w-full h-full object-contain p-6 transition-transform duration-slow group-hover:scale-105"
-              loading="lazy"
-            />
-          )}
+          <ImageFallback src={fragrance.images.bottle} alt="" className="w-full h-full block" placeholderClassName="w-full h-full flex items-center justify-center" />
 
           <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-base" />
 
@@ -145,8 +132,8 @@ export function FeaturedCard({
 
       <div className="p-4 space-y-3 flex-1 flex flex-col">
         <div>
-          <p className="font-mono text-[var(--text-mono)] text-gold-600 uppercase tracking-wider">
-            {fragrance.brand.toUpperCase()}
+          <p className="font-mono text-[var(--text-mono)] text-gold-600 tracking-tight capitalize">
+            {fragrance.brand}
           </p>
           <Link to={`/fragrance/${fragrance.slug}`} className="group focus-luxury">
             <h3 className="font-display text-lg text-ink group-hover:text-gold-600 transition-colors line-clamp-1 mt-1">
@@ -183,7 +170,7 @@ export function FeaturedCard({
         {isLarge && fragrance.notes.top.length > 0 && (
           <div className="pt-2 border-t border-ash-200">
             <p className="font-mono text-[var(--text-mono-small)] text-ash-500 mb-2">Top Notes</p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {fragrance.notes.top.slice(0, 4).map((note) => (
                 <Chip
                   key={note}
@@ -207,7 +194,7 @@ export function FeaturedCard({
 
         <div className="flex items-center justify-between pt-2 border-t border-ash-200 mt-auto">
           <div>
-            <p className="font-display text-xl text-ink">
+            <p className="font-mono text-xl text-ink">
               {formatPrice(fragrance.pricing.priceRange.min)}
             </p>
             <p className="font-mono text-[var(--text-mono-small)] text-ash-500">

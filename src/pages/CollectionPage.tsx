@@ -8,6 +8,7 @@ import { PaperSurface } from "@components/ui/PaperSurface";
 import { Chip } from "@components/ui/Chip";
 import { Modal } from "@components/ui/Modal";
 import { SearchInput } from "@components/ui/SearchInput";
+import { ImageFallback } from "@components/ui/ImageFallback";
 import { exportCollectionToCsv, exportCollectionJson, downloadCsv, downloadJson } from "@utils/export";
 import { formatPrice } from "@utils/format";
 import { accentVariants } from "@design/tokens";
@@ -220,19 +221,19 @@ export function CollectionPage() {
           {/* Stats Bar */}
           <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4">
             <PaperSurface className="p-4 text-center">
-              <p className="font-display text-2xl text-ink">{collection.length}</p>
+              <p className="font-mono text-2xl text-ink">{collection.length}</p>
               <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Total Entries</p>
             </PaperSurface>
             <PaperSurface className="p-4 text-center">
-              <p className="font-display text-2xl text-ink">{stats.brands}</p>
+              <p className="font-mono text-2xl text-ink">{stats.brands}</p>
               <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Unique Brands</p>
             </PaperSurface>
             <PaperSurface className="p-4 text-center">
-              <p className="font-display text-2xl text-ink">{stats.totalBottles}ml</p>
+              <p className="font-mono text-2xl text-ink">{stats.totalBottles}ml</p>
               <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Total Volume</p>
             </PaperSurface>
             <PaperSurface className="p-4 text-center">
-              <p className="font-display text-2xl text-ink" style={{ color: "var(--color-gold-600)" }}>
+              <p className="font-mono text-2xl text-ink" style={{ color: "var(--color-gold-600)" }}>
                 ₹{formatPrice(stats.totalValue).replace("₹", "").replace(",", "")}
               </p>
               <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Collection Value</p>
@@ -262,13 +263,13 @@ export function CollectionPage() {
                   <>
                     <Database className="w-4 h-4 inline mr-1" />
                     All
-                    <span className="ml-2 px-2 py-0.5 bg-ash-200 rounded-full">{collection.length}</span>
+                    <span className="ml-2 px-2 py-1 bg-ash-200 rounded-full">{collection.length}</span>
                   </>
                 ) : (
                   <>
                     {STATUS_OPTIONS.find((s) => s.value === status)?.icon}
                     <span className="capitalize ml-1">{status}</span>
-                    <span className="ml-2 px-2 py-0.5 bg-ash-200 rounded-full">
+                    <span className="ml-2 px-2 py-1 bg-ash-200 rounded-full">
                       {collection.filter((e) => e.status === status).length}
                     </span>
                   </>
@@ -333,7 +334,7 @@ export function CollectionPage() {
                 <select
                   value={bulkAction || ""}
                   onChange={(e) => setBulkAction(e.target.value as CollectionStatus | "delete" | null)}
-                  className="px-3 py-1.5 bg-surface border border-gold-300 rounded-lg font-mono text-[var(--text-mono-small)] focus-luxury text-gold-800"
+                  className="px-3 py-2 bg-surface border border-gold-300 rounded-lg font-mono text-[var(--text-mono-small)] focus-luxury text-gold-800"
                   aria-label="Bulk action"
                 >
                   <option value="">Bulk action...</option>
@@ -384,7 +385,7 @@ export function CollectionPage() {
               {filteredCollection.map((entry, index) => (
                 <div
                   key={entry.id}
-                  className={clsx("animate-atelier-reveal relative rounded-xl border border-ash-200 bg-surface p-4", selectedEntries.includes(entry.id) && "ring-2 ring-gold-400", viewMode === "grid" ? "" : "flex items-center gap-4")}
+                  className={clsx("animate-atelier-reveal relative rounded-xl border border-ash-200 bg-surface p-6", selectedEntries.includes(entry.id) && "ring-2 ring-gold-400", viewMode === "grid" ? "" : "flex items-center gap-4")}
                   style={{
                     animationDelay: `${Math.min(index, 20) * 50}ms`,
                     "--accent-color": accentVariants(entry.fragrance.id).base,
@@ -408,11 +409,11 @@ export function CollectionPage() {
                   )}
                   {viewMode === "grid" ? (
                     <>
-                      <img src={entry.fragrance.images.bottle} alt="" className="w-full aspect-[3/4] object-cover rounded-lg mb-4" />
+                      <ImageFallback src={entry.fragrance.images.bottle} alt="" className="w-full aspect-[3/4] rounded-lg inline-block mb-4" placeholderClassName="w-full aspect-[3/4] rounded-lg flex flex-col items-center justify-center" />
                       <div className="space-y-2">
-                        <p className="font-mono text-[var(--text-mono-small)] text-gold-600 uppercase tracking-wider">{entry.fragrance.brand}</p>
+                        <p className="font-mono text-[var(--text-mono-small)] text-gold-600 tracking-tight capitalize">{entry.fragrance.brand}</p>
                         <h3 className="font-display text-lg text-ink line-clamp-1">{entry.fragrance.name}</h3>
-                        <div className="flex flex-wrap gap-1.5">
+                        <div className="flex flex-wrap gap-2">
                           <Chip label={entry.fragrance.concentration} variant="default" size="sm" className="text-[var(--text-mono-small)]" />
                           {entry.fragrance.longevity.projection && (
                             <Chip label={entry.fragrance.longevity.projection} variant="info" size="sm" className="text-[var(--text-mono-small)]" />
@@ -421,7 +422,7 @@ export function CollectionPage() {
                         </div>
                         <div className="flex items-center justify-between pt-2 border-t border-ash-200">
                           <div>
-                            <p className="font-display text-xl text-ink">{formatPrice(entry.fragrance.pricing.priceRange.min)}</p>
+                            <p className="font-mono text-xl text-ink">{formatPrice(entry.fragrance.pricing.priceRange.min)}</p>
                             <p className="font-mono text-[var(--text-mono-small)] text-ash-500">/100ml</p>
                           </div>
                         </div>
@@ -429,11 +430,11 @@ export function CollectionPage() {
                     </>
                   ) : (
                     <div className="flex items-center gap-4 flex-1 min-w-0">
-                      <img src={entry.fragrance.images.bottle} alt="" className="w-16 h-16 rounded-lg object-cover flex-shrink-0" />
+                      <ImageFallback src={entry.fragrance.images.bottle} alt="" className="w-16 h-16 rounded-lg flex-shrink-0 inline-block" placeholderClassName="w-16 h-16 rounded-lg flex flex-col items-center justify-center" />
                       <div className="flex-1 min-w-0">
-                        <p className="font-mono text-[var(--text-mono-small)] text-gold-600 uppercase tracking-wider">{entry.fragrance.brand}</p>
+                        <p className="font-mono text-[var(--text-mono-small)] text-gold-600 tracking-tight capitalize">{entry.fragrance.brand}</p>
                         <h3 className="font-display text-lg text-ink line-clamp-1">{entry.fragrance.name}</h3>
-                        <div className="flex flex-wrap gap-1.5 mt-2">
+                        <div className="flex flex-wrap gap-2 mt-2">
                           <Chip label={entry.fragrance.concentration} variant="default" size="sm" className="text-[var(--text-mono-small)]" />
                           {entry.fragrance.longevity.projection && (
                             <Chip label={entry.fragrance.longevity.projection} variant="info" size="sm" className="text-[var(--text-mono-small)]" />
@@ -442,7 +443,7 @@ export function CollectionPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-2 text-ash-500">
-                        <p className="font-display text-xl text-ink">{formatPrice(entry.fragrance.pricing.priceRange.min)}</p>
+                        <p className="font-mono text-xl text-ink">{formatPrice(entry.fragrance.pricing.priceRange.min)}</p>
                         <p className="font-mono text-[var(--text-mono-small)] text-ash-500">/100ml</p>
                       </div>
                     </div>
@@ -450,14 +451,14 @@ export function CollectionPage() {
                   <div className="absolute top-2 right-2 z-10 flex gap-1">
                     <button
                       onClick={(e) => { e.stopPropagation(); setEditingEntry(entry); }}
-                      className="p-1.5 bg-paper/90 rounded-lg text-ash-500 hover:text-ink hover:bg-paper transition-colors"
+                      className="p-2 bg-paper/90 rounded-lg text-ash-500 hover:text-ink hover:bg-paper transition-colors"
                       aria-label="Edit entry"
                     >
                       <Edit className="w-4 h-4" />
                     </button>
                     <button
                       onClick={(e) => { e.stopPropagation(); handleDeleteEntry(entry.id); }}
-                      className="p-1.5 bg-paper/90 rounded-lg text-ash-500 hover:text-red-500 hover:bg-paper transition-colors"
+                      className="p-2 bg-paper/90 rounded-lg text-ash-500 hover:text-red-500 hover:bg-paper transition-colors"
                       aria-label="Remove from collection"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -505,7 +506,7 @@ export function CollectionPage() {
                     disabled={alreadyInCollection}
                     aria-disabled={alreadyInCollection}
                   >
-                    <img src={fragrance.images.bottle} alt="" className="w-16 h-16 rounded-lg object-cover" />
+                    <ImageFallback src={fragrance.images.bottle} alt="" className="w-16 h-16 rounded-lg inline-block" placeholderClassName="w-16 h-16 rounded-lg flex flex-col items-center justify-center" />
                     <div className="flex-1 min-w-0">
                       <p className="font-mono text-[var(--text-mono-small)] text-ash-500 truncate">{fragrance.brand}</p>
                       <h3 className="font-display text-sm text-ink truncate">{fragrance.name}</h3>
@@ -562,7 +563,7 @@ export function CollectionPage() {
                         : "border-ash-200 hover:border-gold-300 hover:bg-gold-50"
                     )}
                   >
-                    <div className="font-display text-sm capitalize mb-1">{s.label}</div>
+                    <div className="font-mono text-sm capitalize mb-1">{s.label}</div>
                     <div className="font-mono text-[var(--text-mono-small)] text-ash-500">{s.description}</div>
                   </button>
                 ))}

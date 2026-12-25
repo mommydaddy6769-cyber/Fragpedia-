@@ -1,5 +1,6 @@
-﻿import { useState, useMemo, useEffect, useRef } from "react";
-import { ChevronLeft, Grid, List, Heart, Sparkles, FlaskConical, BookOpen, ChevronRight, Wine, Trophy } from "lucide-react";
+﻿import { useState, useMemo } from "react";
+import { ChevronLeft, Grid, List, Heart, Sparkles, BookOpen, ChevronRight, Wine, Trophy } from "lucide-react";
+import { NoteVisual, noteSeed } from "@components/fragrance/NoteVisual";
 import { clsx } from "clsx";
 import { Link } from "@/router";
 import { noteProfiles, getNoteFamilies, getNotesByFamily, getNoteBySlug } from "@data/noteProfiles";
@@ -9,6 +10,7 @@ import { PaperSurface } from "@components/ui/PaperSurface";
 import { Chip } from "@components/ui/Chip";
 import { Modal } from "@components/ui/Modal";
 import { SearchInput } from "@components/ui/SearchInput";
+import { ImageFallback } from "@components/ui/ImageFallback";
 import { useLocalStorage } from "@hooks/useLocalStorage";
 import { useHaptics } from "@hooks/useHaptics";
 
@@ -65,114 +67,9 @@ export function NoteEncyclopediaPage() {
       .slice(0, 8);
   }, [selectedNote]);
 
-  // p5.js generative canvas — only initialized when modal opens
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const p5InstanceRef = useRef<any>(null);
-  const p5InitializedRef = useRef(false);
-
-  // Initialize p5 only when generative modal is open
-  useEffect(() => {
-    if (!showGenerativeModal || !selectedNote || p5InitializedRef.current) return;
-
-    import("p5").then((p5Module) => {
-      const p5 = p5Module.default;
-
-      const sketch = (p: any) => {
-        let particles: any[] = [];
-        let noiseOffset = 0;
-
-        p.setup = () => {
-          const canvas = p.createCanvas(canvasRef.current!.width, canvasRef.current!.height);
-          canvas.parent(canvasRef.current!);
-          p.pixelDensity(1);
-          p.noiseSeed(generativeSeed);
-          p.randomSeed(generativeSeed);
-
-          const note = getNoteBySlug(selectedNote);
-          const hue = typeof note?.color === "number" ? note.color : 200;
-          const particleCount = 100;
-
-          for (let i = 0; i < particleCount; i++) {
-            particles.push({
-              x: p.random(p.width),
-              y: p.random(p.height),
-              vx: p.random(-0.5, 0.5),
-              vy: p.random(-0.5, 0.5),
-              size: p.random(2, 6),
-              hue: hue + p.random(-30, 30),
-              saturation: p.random(40, 80),
-              lightness: p.random(30, 70),
-              alpha: p.random(0.3, 0.8),
-              connections: [] as number[],
-            });
-          }
-        };
-
-        p.draw = () => {
-          p.clear();
-          p.background(247, 244, 239, 0);
-
-          particles.forEach((particle, i) => {
-            const noiseX = p.noise(particle.x * 0.005, particle.y * 0.005, noiseOffset);
-            const noiseY = p.noise(particle.x * 0.005 + 1000, particle.y * 0.005 + 1000, noiseOffset);
-
-            particle.vx += (noiseX - 0.5) * 0.02;
-            particle.vy += (noiseY - 0.5) * 0.02;
-            particle.vx *= 0.98;
-            particle.vy *= 0.98;
-
-            particle.x += particle.vx;
-            particle.y += particle.vy;
-
-            if (particle.x < 0) particle.x = p.width;
-            if (particle.x > p.width) particle.x = 0;
-            if (particle.y < 0) particle.y = p.height;
-            if (particle.y > p.height) particle.y = 0;
-
-            p.noStroke();
-            p.fill(particle.hue, particle.saturation, particle.lightness, particle.alpha * 255);
-            p.circle(particle.x, particle.y, particle.size);
-
-            p.stroke(particle.hue, particle.saturation, particle.lightness, particle.alpha * 100);
-            p.strokeWeight(0.5);
-            particles.forEach((other, j) => {
-              if (i >= j) return;
-              const dx = particle.x - other.x;
-              const dy = particle.y - other.y;
-              const dist = p.sqrt(dx * dx + dy * dy);
-              if (dist < 80) {
-                p.line(particle.x, particle.y, other.x, other.y);
-              }
-            });
-          });
-
-          noiseOffset += 0.002;
-        };
-
-        p.windowResized = () => {
-          if (canvasRef.current) {
-            p.resizeCanvas(canvasRef.current.width, canvasRef.current.height);
-          }
-        };
-      };
-
-      p5InstanceRef.current = new p5(sketch);
-      p5InitializedRef.current = true;
-    });
-  }, [showGenerativeModal, selectedNote, generativeSeed]);
-
-  // Clean up p5 when modal closes or note changes
-  useEffect(() => {
-    if (!showGenerativeModal && p5InstanceRef.current) {
-      p5InstanceRef.current.remove();
-      p5InstanceRef.current = null;
-      p5InitializedRef.current = false;
-    }
-  }, [showGenerativeModal]);
-
   const handleNoteClick = (slug: string) => {
     setSelectedNote(slug);
-    setGenerativeSeed(Math.floor(Math.random() * 10000));
+    setGenerativeSeed(noteSeed(slug));
     setShowGenerativeModal(true);
     triggerHaptic("select");
   };
@@ -229,7 +126,7 @@ export function NoteEncyclopediaPage() {
                 style={{ "--accent-color": "hsl(200 60% 45%)" } as React.CSSProperties}
               >
                 {family === "all" ? "All" : family}
-                <span className="ml-1 px-1.5 py-0.5 bg-ash-200 rounded-full">
+                <span className="ml-1 px-2 py-1 bg-ash-200 rounded-full">
                   {family === "all" ? noteProfiles.length : getNotesByFamily(family as any).length}
                 </span>
               </Chip>
@@ -244,7 +141,7 @@ export function NoteEncyclopediaPage() {
           <PaperSurface className="p-12 sm:p-16 lg:p-24 text-center animate-atelier-reveal">
             <div className="mx-auto max-w-md">
               <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-ash-100 flex items-center justify-center" aria-hidden="true">
-                <FlaskConical className="w-10 h-10 text-ash-400" />
+                <Sparkles className="w-10 h-10 text-ash-400" aria-hidden="true" />
               </div>
               <h2 className="editorial-serif text-2xl sm:text-3xl text-ink mb-3">No Notes Found</h2>
               <p className="text-ash-600 mb-6 leading-relaxed">Try adjusting your search or filter.</p>
@@ -267,16 +164,23 @@ export function NoteEncyclopediaPage() {
                       )}
                       style={{ animationDelay: `${Math.min(index, 30) * 30}ms`, "--note-hue": hue } as React.CSSProperties}
                     >
-                      {/* SVG note illustration instead of unreliable picsum image */}
+                      {/* Generative note visual trigger */}
                       <div className="absolute inset-0 bg-[hsl(var(--note-hue)_60%_25%)] flex items-center justify-center group-hover:bg-[hsl(var(--note-hue)_60%_35%)] transition-colors duration-300">
-                        <FlaskConical className="w-16 h-16 text-paper/20 group-hover:text-paper/60 transition-colors" aria-hidden="true" />
+                        <button
+                          type="button"
+                          onClick={(e) => { e.stopPropagation(); handleNoteClick(note.slug); }}
+                          className="p-1 rounded-full bg-paper/80 backdrop-blur-sm hover:bg-paper transition-colors"
+                          aria-label={`View generative visual for ${note.name}`}
+                        >
+                          <Sparkles className="w-8 h-8 text-gold-600" />
+                        </button>
                       </div>
                       <div className="absolute bottom-0 left-0 right-0 p-4">
                         <div className="flex items-center justify-between">
-                          <p className="font-display text-sm text-paper drop-shadow-sm">{note.name}</p>
+                          <p className="font-mono text-[var(--text-mono)] text-paper drop-shadow-sm">{note.name}</p>
                           <button
                             onClick={(e) => { e.stopPropagation(); toggleFavorite(note.slug); }}
-                            className="p-1.5 bg-paper/90 rounded-lg text-ash-400 hover:text-red-500 transition-colors"
+                            className="p-2 bg-paper/90 rounded-lg text-ash-400 hover:text-red-500 transition-colors"
                             aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}
                           >
                             <Heart className={clsx("w-4 h-4", isFavorite && "fill-current")} style={{ color: isFavorite ? "red" : "currentColor" }} />
@@ -285,8 +189,8 @@ export function NoteEncyclopediaPage() {
                         <p className="font-mono text-[var(--text-mono-small)] text-paper/80 capitalize mt-1">{note.family}</p>
                       </div>
                       <div className="absolute top-2 left-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                        <span className="px-2 py-0.5 bg-paper/90 rounded-full font-mono text-[var(--text-mono-small)] text-ink capitalize">{note.type}</span>
-                        <span className="px-2 py-0.5 bg-paper/90 rounded-full font-mono text-[var(--text-mono-small)] text-ink capitalize">{note.strength}</span>
+                        <span className="px-2 py-1 bg-paper/90 rounded-full font-mono text-[var(--text-mono-small)] text-ink capitalize">{note.type}</span>
+                        <span className="px-2 py-1 bg-paper/90 rounded-full font-mono text-[var(--text-mono-small)] text-ink capitalize">{note.strength}</span>
                       </div>
                     </button>
                   );
@@ -307,17 +211,22 @@ export function NoteEncyclopediaPage() {
                       )}
                       style={{ animationDelay: `${Math.min(index, 30) * 30}ms`, "--note-hue": hue } as React.CSSProperties}
                     >
-                      <div className="w-16 h-16 rounded-lg bg-[hsl(var(--note-hue)_60%_45%)] flex items-center justify-center flex-shrink-0" aria-hidden="true">
-                        <FlaskConical className="w-8 h-8 text-paper" />
-                      </div>
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); handleNoteClick(note.slug); }}
+                        className="w-10 h-10 rounded-lg bg-paper/90 flex items-center justify-center flex-shrink-0 border border-ash-200/60"
+                        aria-label={`View generative visual for ${note.name}`}
+                      >
+                        <Sparkles className="w-5 h-5 text-gold-600" />
+                      </button>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between">
                           <div>
-                            <p className="font-display text-lg text-ink group-hover:text-gold-600 transition-colors truncate">{note.name}</p>
+                            <p className="font-mono text-[var(--text-mono)] text-ink group-hover:text-gold-600 transition-colors truncate">{note.name}</p>
                             <p className="font-mono text-[var(--text-mono-small)] text-ash-500">{note.family} • {note.type} • {note.strength}</p>
                           </div>
                           <div className="flex items-center gap-2">
-                            <button onClick={(e) => { e.stopPropagation(); toggleFavorite(note.slug); }} className="p-1.5 text-ash-400 hover:text-red-500 transition-colors" aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}><Heart className={clsx("w-5 h-5", isFavorite && "fill-current")} style={{ color: isFavorite ? "red" : "currentColor" }} /></button>
+                            <button onClick={(e) => { e.stopPropagation(); toggleFavorite(note.slug); }} className="p-2 text-ash-400 hover:text-red-500 transition-colors" aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"}><Heart className={clsx("w-5 h-5", isFavorite && "fill-current")} style={{ color: isFavorite ? "red" : "currentColor" }} /></button>
                             <ChevronRight className="w-5 h-5 text-ash-400 group-hover:text-ink transition-colors" />
                           </div>
                         </div>
@@ -341,7 +250,7 @@ export function NoteEncyclopediaPage() {
       {/* Generative Art Modal — p5.js only initializes here */}
       <Modal
         isOpen={showGenerativeModal}
-        onClose={() => { setShowGenerativeModal(false); p5InstanceRef.current?.remove(); p5InstanceRef.current = null; p5InitializedRef.current = false; }}
+        onClose={() => setShowGenerativeModal(false)}
         size="xl"
         title={selectedNote ? getNoteBySlug(selectedNote)?.name || "Olfactory Constellation" : "Olfactory Constellation"}
         description="Generative visualization — each seed reveals a unique molecular dance"
@@ -349,8 +258,7 @@ export function NoteEncyclopediaPage() {
         {selectedNote && (
           <div className="space-y-6" style={{ "--accent-color": `hsl(${typeof getNoteBySlug(selectedNote)?.color === "number" ? getNoteBySlug(selectedNote)!.color : 200} 60% 45%)` } as React.CSSProperties}>
             <div className="relative aspect-square rounded-xl bg-paper overflow-hidden">
-              <canvas ref={canvasRef} className="w-full h-full" aria-label="Generative olfactory constellation" />
-              <div className="absolute inset-0 bg-gradient-to-t from-paper/50 via-transparent to-transparent pointer-events-none" aria-hidden="true" />
+              <NoteVisual seed={generativeSeed} width={520} height={520} />
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -381,15 +289,15 @@ export function NoteEncyclopediaPage() {
                 <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Hue</p>
               </div>
               <div className="text-center">
-                <p className="font-display text-xl text-ink">{getNoteBySlug(selectedNote)?.family}</p>
+                <p className="font-mono text-xl text-ink">{getNoteBySlug(selectedNote)?.family}</p>
                 <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Family</p>
               </div>
               <div className="text-center">
-                <p className="font-display text-xl text-ink">{getNoteBySlug(selectedNote)?.type}</p>
+                <p className="font-mono text-xl text-ink">{getNoteBySlug(selectedNote)?.type}</p>
                 <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Type</p>
               </div>
               <div className="text-center">
-                <p className="font-display text-xl text-ink">{getNoteBySlug(selectedNote)?.strength}</p>
+                <p className="font-mono text-xl text-ink">{getNoteBySlug(selectedNote)?.strength}</p>
                 <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Strength</p>
               </div>
             </PaperSurface>
@@ -411,9 +319,14 @@ export function NoteEncyclopediaPage() {
           return (
             <div className="space-y-6 max-h-[80vh] overflow-y-auto" style={{ "--note-hue": hue } as React.CSSProperties}>
               <div className="flex items-start gap-6">
-                <div className="w-24 h-24 rounded-xl bg-[hsl(var(--note-hue)_60%_45%)] flex items-center justify-center flex-shrink-0" aria-hidden="true">
-                  <FlaskConical className="w-12 h-12 text-paper" />
-                </div>
+                <button
+                  type="button"
+                  onClick={(e) => { e.stopPropagation(); handleNoteClick(note.slug); }}
+                  className="w-24 h-24 rounded-xl bg-[hsl(var(--note-hue)_60%_45%)] flex items-center justify-center flex-shrink-0 border border-ash-200/30"
+                  aria-label={`View generative visual for ${note.name}`}
+                >
+                  <Sparkles className="w-12 h-12 text-paper" />
+                </button>
                 <div className="flex-1">
                   <div className="flex flex-wrap gap-2 mb-3">
                     <Chip variant="accent" size="sm" className="font-mono text-[var(--text-mono-small)]">{note.family}</Chip>
@@ -427,7 +340,7 @@ export function NoteEncyclopediaPage() {
 
               {note.chemistry && (
                 <PaperSurface className="p-4">
-                  <h3 className="font-display text-lg text-ink mb-3 flex items-center gap-2"><FlaskConical className="w-5 h-5" style={{ color: `hsl(${hue} 60% 45%)` }} />Chemistry</h3>
+                  <h3 className="font-display text-lg text-ink mb-3 flex items-center gap-2"><button type="button" onClick={(e) => { e.stopPropagation(); handleNoteClick(note.slug); }} className="p-1 text-ash-400 hover:text-gold-600 transition-colors" aria-label="View generative visual"><Sparkles className="w-4 h-4" /></button>Chemistry</h3>
                   <dl className="grid grid-cols-2 gap-4 font-mono text-[var(--text-mono-small)]">
                     {note.chemistry.cas && (<><dt className="text-ash-500">CAS</dt><dd className="text-ink">{note.chemistry.cas}</dd></>)}
                     {note.chemistry.formula && (<><dt className="text-ash-500">Formula</dt><dd className="text-ink">{note.chemistry.formula}</dd></>)}
@@ -464,7 +377,7 @@ export function NoteEncyclopediaPage() {
                 </PaperSurface>
 
                 <PaperSurface className="p-4">
-                  <h3 className="font-display text-lg text-ink mb-3 flex items-center gap-2"><FlaskConical className="w-5 h-5" style={{ color: `hsl(${hue} 60% 45%)` }} />Substitutes</h3>
+                  <h3 className="font-display text-lg text-ink mb-3 flex items-center gap-2"><button type="button" onClick={(e) => { e.stopPropagation(); handleNoteClick(note.slug); }} className="p-1 text-ash-400 hover:text-gold-600 transition-colors" aria-label="View generative visual"><Sparkles className="w-4 h-4" /></button>Substitutes</h3>
                   <div className="flex flex-wrap gap-2">
                     {note.substitutes.map((s, i) => (
                       <Chip key={i} variant="default" size="sm" className="font-mono text-[var(--text-mono-small)]">{s}</Chip>
@@ -479,7 +392,7 @@ export function NoteEncyclopediaPage() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                     {noteFragrances.map((f, _i) => (
                       <Link key={f.id} to={`/fragrance/${f.slug}`} className="p-3 bg-ash-50/50 rounded-xl hover:bg-ash-100 transition-colors group">
-                        <img src={f.images.bottle} alt="" className="w-full h-24 rounded-lg object-cover mb-2" />
+                        <ImageFallback src={f.images.bottle} alt="" className="w-full h-24 rounded-lg inline-block mb-2" placeholderClassName="w-full h-24 rounded-lg flex flex-col items-center justify-center" />
                         <p className="font-display text-sm text-ink truncate group-hover:text-gold-600">{f.name}</p>
                         <p className="font-mono text-[var(--text-mono-small)] text-ash-500">{f.brand}</p>
                       </Link>
