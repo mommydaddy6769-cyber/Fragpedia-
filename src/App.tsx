@@ -14,10 +14,18 @@ import { NotFoundPage } from "./pages/NotFoundPage";
 import { PrivacyPage } from "./pages/PrivacyPage";
 
 export function App() {
+  return (
+    <Router>
+      <AppRoutes />
+    </Router>
+  );
+}
+
+function AppRoutes() {
   const navigate = useNavigate();
 
   return (
-    <Router>
+    <>
       <GlobalSearchShortcut onOpen={() => navigate("/search")} />
       <Layout>
         <Route path="/" element={<HomePage />} />
@@ -32,6 +40,6 @@ export function App() {
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Layout>
-    </Router>
+    </>
   );
 }
