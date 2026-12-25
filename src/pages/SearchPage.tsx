@@ -69,12 +69,12 @@ export function SearchPage() {
   const facets = useMemo(() => buildFacets(initialFragrances), []);
 
   const filterGroups = useMemo(() => [
-    { key: "brands", label: "Brand", options: facets.brands.map((b) => ({ value: b, label: b, count: 0 })), multiple: true },
-    { key: "concentrations", label: "Concentration", options: facets.concentrations.map((c) => ({ value: c, label: c, count: 0 })), multiple: true },
-    { key: "notes", label: "Notes", options: facets.notes.map((n) => ({ value: n, label: n, count: 0 })), multiple: true },
-    { key: "accords", label: "Accords", options: facets.accords.map((a) => ({ value: a, label: a, count: 0 })), multiple: true },
-    { key: "seasons", label: "Season", options: facets.seasons.map((s) => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1), count: 0 })), multiple: true },
-    { key: "projection", label: "Projection", options: facets.projections.map((p) => ({ value: p, label: p, count: 0 })), multiple: true },
+    { key: "brands", label: "Brand", options: facets.brands.map((b: string) => ({ value: b, label: b, count: 0 })), multiple: true },
+    { key: "concentrations", label: "Concentration", options: facets.concentrations.map((c: string) => ({ value: c, label: c, count: 0 })), multiple: true },
+    { key: "notes", label: "Notes", options: facets.notes.map((n: string) => ({ value: n, label: n, count: 0 })), multiple: true },
+    { key: "accords", label: "Accords", options: facets.accords.map((a: string) => ({ value: a, label: a, count: 0 })), multiple: true },
+    { key: "seasons", label: "Season", options: facets.seasons.map((s: string) => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1), count: 0 })), multiple: true },
+    { key: "projection", label: "Projection", options: facets.projections.map((p: string) => ({ value: p, label: p, count: 0 })), multiple: true },
   ], [facets]);
 
   const filteredFragrances = useMemo(() => {
