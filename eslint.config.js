@@ -1,10 +1,10 @@
-import js from "@eslint/js";
-import tseslint from "@typescript-eslint/eslint-plugin";
-import reactHooks from "eslint-plugin-react-hooks";
-import reactRefresh from "eslint-plugin-react-refresh";
-import tsParser from "@typescript-eslint/parser";
+const js = require("@eslint/js");
+const tseslint = require("@typescript-eslint/eslint-plugin");
+const reactHooks = require("eslint-plugin-react-hooks");
+const reactRefresh = require("eslint-plugin-react-refresh");
+const tsParser = require("@typescript-eslint/parser");
 
-export default [
+module.exports = [
   { ignores: ["dist", "node_modules", "*.config.*", "*.lock", "src/__tests__", "src/config"] },
   js.configs.recommended,
   {
@@ -16,7 +16,7 @@ export default [
       parserOptions: {
         ecmaFeatures: { jsx: true },
         project: "./tsconfig.json",
-        tsconfigRootDir: import.meta.dirname,
+        tsconfigRootDir: __dirname,
       },
       globals: {
         React: "readonly",

@@ -7,6 +7,7 @@ interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
+  description?: string;
   children: React.ReactNode;
   size?: "sm" | "md" | "lg" | "xl" | "full";
   showCloseButton?: boolean;
@@ -27,6 +28,7 @@ export function Modal({
   isOpen,
   onClose,
   title,
+  description,
   children,
   size = "md",
   showCloseButton = true,
@@ -85,13 +87,18 @@ export function Modal({
           ${className}
         `}
       >
-        {(title || showCloseButton) && (
-          <div className="flex items-center justify-between px-6 py-4 border-b border-ash-200">
-            {title && (
-              <h2 id="modal-title" className="font-display text-xl text-ink">
-                {title}
-              </h2>
-            )}
+        {(title || description || showCloseButton) && (
+          <div className="flex items-start justify-between px-6 py-4 border-b border-ash-200">
+            <div>
+              {title && (
+                <h2 id="modal-title" className="font-display text-xl text-ink">
+                  {title}
+                </h2>
+              )}
+              {description && (
+                <p className="font-mono text-[var(--text-mono-small)] text-ash-500 mt-1">{description}</p>
+              )}
+            </div>
             {showCloseButton && (
               <button
                 onClick={onClose}

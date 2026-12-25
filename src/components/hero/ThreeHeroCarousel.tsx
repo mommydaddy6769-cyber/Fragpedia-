@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Bottle3D } from "./Bottle3D";
+import { CSSBottle } from "./CSSBottle";
 import { CarouselControls } from "./CarouselControls";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { clsx } from "clsx";
@@ -84,7 +84,6 @@ export function ThreeHeroCarousel({
         case "Enter":
         case " ":
           e.preventDefault();
-          // Could navigate to detail page
           break;
       }
     };
@@ -136,52 +135,79 @@ export function ThreeHeroCarousel({
       aria-roledescription="carousel"
     >
       <div
-        className="absolute inset-0 flex items-center justify-center pointer-events-none"
+        className="absolute inset-0 flex items-center justify-center pointer-events-none gap-4 sm:gap-8 lg:gap-12"
         aria-hidden="true"
       >
-        {fragrances.map((fragrance, i) => (
-          <div
-            key={fragrance.id}
-            className="absolute"
-            style={{
-              transform: `translateX(${(bottleOffsets[i] ?? 0) * 120}px) translateZ(${Math.abs(bottleOffsets[i] ?? 0) * -50}px) scale(${1 - Math.abs(bottleOffsets[i] ?? 0) * 0.08})`,
-              opacity: i === currentIndex ? 1 : 0.6,
-              zIndex: 10 - Math.abs(i - currentIndex),
-              transition: reducedMotion
-                ? "none"
-                : "transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s ease, z-index 0s",
-              pointerEvents: i === currentIndex ? "auto" : "none",
-            }}
-          >
-            <Bottle3D
-              fragranceId={fragrance.id}
-              brand={fragrance.brand}
-              name={fragrance.name}
-              topNote={fragrance.notes.top[0] || "Fragrance"}
-              size={1}
-              interactive={i === currentIndex}
-              className="w-full h-full"
-            />
-          </div>
-        ))}
+        {fragrances.map((fragrance, i) => {
+          const offset = bottleOffsets[i] ?? 0;
+          const isActive = i === safeCurrentIndex;
+          const scale = 1 - Math.abs(offset) * 0.12;
+          const translateX = offset * 90;
+          const opacity = Math.max(0.4, 1 - Math.abs(offset) * 0.25);
+          const zIndex = 20 - Math.abs(i - safeCurrentIndex);
+
+          return (
+            <div
+              key={fragrance.id}
+              className="relative flex flex-col items-center"
+              style={{
+                transform: `translateX(${translateX}px) scale(${scale})`,
+                opacity,
+                zIndex,
+                transition: reducedMotion
+                  ? "none"
+                  : "transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.5s ease",
+                pointerEvents: isActive ? "auto" : "none",
+              }}
+            >
+              <CSSBottle
+                fragranceId={fragrance.id}
+                brand={fragrance.brand}
+                name={fragrance.name}
+                topNote={fragrance.notes.top[0]}
+                size={isActive ? "lg" : "md"}
+              />
+              <div
+                className={clsx(
+                  "mt-3 flex flex-col items-center pointer-events-none",
+                  "transition-all duration-500"
+                )}
+                style={{
+                  transform: isActive ? "translateY(0) scale(1)" : "translateY(8px) scale(0.9)",
+                  opacity: isActive ? 1 : 0.6,
+                }}
+              >
+                <p
+                  className="font-display text-sm md:text-base text-ink font-light tracking-tight"
+                  style={{ whiteSpace: "nowrap" }}
+                >
+                  {fragrance.name}
+                </p>
+                <p className="font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">
+                  {fragrance.brand}
+                </p>
+              </div>
+            </div>
+          );
+        })}
       </div>
 
       {currentFragrance && (
-        <div className="absolute bottom-20 left-1/2 -translate-x-1/2 text-center pointer-events-none">
+        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 text-center pointer-events-none">
           <p
-            className="font-display text-3xl md:text-4xl lg:text-5xl font-light tracking-tight text-ink animate-atelier-reveal"
+            className="font-display text-3xl sm:text-4xl lg:text-6xl font-light tracking-tight text-ink mb-1 animate-atelier-reveal"
             style={{ animationDelay: "100ms" }}
           >
             {currentFragrance.name}
           </p>
           <p
-            className="font-mono text-xs md:text-sm tracking-wider text-ash-500 uppercase mt-1 animate-atelier-reveal"
+            className="font-mono text-xs sm:text-sm tracking-wider text-ash-500 uppercase animate-atelier-reveal"
             style={{ animationDelay: "200ms" }}
           >
             {currentFragrance.brand}
           </p>
           <p
-            className="font-sans text-sm text-ash-600 mt-2 animate-atelier-reveal"
+            className="font-sans text-sm text-ash-600 mt-3 animate-atelier-reveal max-w-xs mx-auto leading-relaxed"
             style={{ animationDelay: "300ms" }}
           >
             Top: {currentFragrance.notes.top.slice(0, 3).join(", ")}
@@ -202,7 +228,7 @@ export function ThreeHeroCarousel({
         onClick={goPrev}
         className={clsx(
           "absolute left-4 top-1/2 -translate-y-1/2 p-3 rounded-full",
-          "bg-paper/90 backdrop-blur-sm border border-ash-200",
+          "bg-paper/95 backdrop-blur border border-ash-200 shadow-md",
           "hover:bg-ash-100 focus-luxury transition-colors",
           "hidden md:flex",
           "touch-target"
@@ -217,7 +243,7 @@ export function ThreeHeroCarousel({
         onClick={goNext}
         className={clsx(
           "absolute right-4 top-1/2 -translate-y-1/2 p-3 rounded-full",
-          "bg-paper/90 backdrop-blur-sm border border-ash-200",
+          "bg-paper/95 backdrop-blur border border-ash-200 shadow-md",
           "hover:bg-ash-100 focus-luxury transition-colors",
           "hidden md:flex",
           "touch-target"

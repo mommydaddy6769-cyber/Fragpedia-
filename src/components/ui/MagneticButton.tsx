@@ -1,4 +1,4 @@
-import { useRef, useState, MouseEvent } from "react";
+import { useRef, useState, MouseEvent, useEffect } from "react";
 import { useReducedMotion } from "@hooks/useReducedMotion";
 
 interface MagneticButtonProps {
@@ -24,18 +24,39 @@ export function MagneticButton({
 }: MagneticButtonProps) {
   const buttonRef = useRef<HTMLButtonElement>(null);
   const [position, setPosition] = useState({ x: 0, y: 0 });
+  const pendingRef = useRef({ x: 0, y: 0 });
+  const rafRef = useRef<number | null>(null);
   const reducedMotion = useReducedMotion();
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const flushPosition = () => {
+    rafRef.current = null;
+    setPosition(pendingRef.current);
+  };
 
   const handleMouseMove = (e: MouseEvent<HTMLButtonElement>) => {
     if (reducedMotion || disabled) return;
     const rect = buttonRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
-    setPosition({ x: x * 0.15, y: y * 0.15 });
+    pendingRef.current = {
+      x: (e.clientX - rect.left - rect.width / 2) * 0.15,
+      y: (e.clientY - rect.top - rect.height / 2) * 0.15,
+    };
+    if (!rafRef.current) {
+      rafRef.current = requestAnimationFrame(flushPosition);
+    }
   };
 
   const handleMouseLeave = () => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
     if (reducedMotion) return;
     setPosition({ x: 0, y: 0 });
   };

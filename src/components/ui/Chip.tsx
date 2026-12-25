@@ -2,13 +2,15 @@ import { X } from "lucide-react";
 import { clsx } from "clsx";
 
 interface ChipProps {
-  label: string;
+  label?: string;
+  children?: React.ReactNode;
   variant?: "default" | "success" | "warning" | "error" | "info" | "accent" | "stock-in" | "stock-low" | "stock-out";
   size?: "sm" | "md" | "lg";
   removable?: boolean;
   onRemove?: () => void;
   icon?: React.ReactNode;
   className?: string;
+  style?: React.CSSProperties | undefined;
   onClick?: () => void;
 }
 
@@ -38,12 +40,14 @@ const indicatorStyles = {
 
 export function Chip({
   label,
+  children,
   variant = "default",
   size = "md",
   removable = false,
   onRemove,
   icon,
   className = "",
+  style,
   onClick,
 }: ChipProps) {
   const isStockVariant = ["stock-in", "stock-low", "stock-out"].includes(variant);
@@ -52,6 +56,7 @@ export function Chip({
     <button
       type="button"
       onClick={onClick}
+      style={style}
       className={clsx(
         "inline-flex items-center font-mono tracking-tight rounded-full border transition-colors focus-luxury",
         variantStyles[variant],
@@ -59,10 +64,10 @@ export function Chip({
         onClick && "cursor-pointer hover:opacity-80",
         className
       )}
-      aria-label={label}
+      aria-label={label || (children ? String(children) : "Chip")}
     >
       {icon && <span className="flex-shrink-0">{icon}</span>}
-      <span>{label}</span>
+      <span>{children ?? label}</span>
       {isStockVariant && (
         <span
           className={clsx("w-1.5 h-1.5 rounded-full flex-shrink-0", indicatorStyles[variant as keyof typeof indicatorStyles])}
@@ -82,7 +87,7 @@ export function Chip({
             size === "md" && "w-5 h-5",
             size === "lg" && "w-6 h-6"
           )}
-          aria-label={`Remove ${label}`}
+          aria-label={`Remove ${label || children}`}
         >
           <X className={clsx("text-current opacity-60 hover:opacity-100", size === "sm" && "w-3 h-3", size !== "sm" && "w-4 h-4")} />
         </button>
