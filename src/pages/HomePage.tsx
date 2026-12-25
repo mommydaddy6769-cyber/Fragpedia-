@@ -375,7 +375,7 @@ export function HomePage() {
             </h2>
             <p className="mt-3 text-ash-600">{brands.length}+ houses — from heritage to artisan</p>
           </div>
-          <MagneticButton variant="ghost" size="sm" onClick={() => navigate("/search")}>
+          <MagneticButton variant="ghost" size="sm" onClick={() => navigate("/brands")}>
             Browse All Brands
             <ChevronRight className="w-4 h-4 ml-1" aria-hidden="true" />
           </MagneticButton>

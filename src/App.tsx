@@ -7,6 +7,7 @@ import { CollectionPage } from "./pages/CollectionPage";
 import { ComparePage } from "./pages/ComparePage";
 import { JournalPage } from "./pages/JournalPage";
 import { BrandPage } from "./pages/BrandPage";
+import { BrandsPage } from "./pages/BrandsPage";
 import { NoteEncyclopediaPage } from "./pages/NoteEncyclopediaPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 
@@ -21,6 +22,7 @@ export function App() {
         <Route path="/compare" element={<ComparePage />} />
         <Route path="/journal" element={<JournalPage />} />
         <Route path="/brand/:slug" element={<BrandPage />} />
+        <Route path="/brands" element={<BrandsPage />} />
         <Route path="/notes" element={<NoteEncyclopediaPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Layout>

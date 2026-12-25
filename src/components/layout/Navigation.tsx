@@ -9,6 +9,7 @@ const NAV_LINKS = [
   { href: "/compare", label: "Compare" },
   { href: "/journal", label: "Journal" },
   { href: "/notes", label: "Notes" },
+  { href: "/brands", label: "Brands" },
 ] as const;
 
 type Theme = "light" | "dark" | "system";
