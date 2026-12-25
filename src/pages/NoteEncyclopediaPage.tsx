@@ -1,5 +1,4 @@
 ﻿import { useState, useMemo, useEffect, useRef } from "react";
-import type p5 from "p5";
 import { ChevronLeft, Grid, List, Heart, Sparkles, FlaskConical, BookOpen, ChevronRight, Wine, Trophy } from "lucide-react";
 import { clsx } from "clsx";
 import { Link } from "@/router";
@@ -66,19 +65,19 @@ export function NoteEncyclopediaPage() {
       .slice(0, 8);
   }, [selectedNote]);
 
-  // Generative art canvas ref
+  // p5.js generative canvas — only initialized when modal opens
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const p5InstanceRef = useRef<InstanceType<typeof p5> | null>(null);
+  const p5InstanceRef = useRef<any>(null);
+  const p5InitializedRef = useRef(false);
 
-  // Initialize p5.js for generative art
+  // Initialize p5 only when generative modal is open
   useEffect(() => {
-    if (!canvasRef.current || p5InstanceRef.current) return;
+    if (!showGenerativeModal || !selectedNote || p5InitializedRef.current) return;
 
-    // Dynamically import p5
     import("p5").then((p5Module) => {
       const p5 = p5Module.default;
 
-      const sketch = (p: InstanceType<typeof p5>) => {
+      const sketch = (p: any) => {
         let particles: any[] = [];
         let noiseOffset = 0;
 
@@ -89,10 +88,9 @@ export function NoteEncyclopediaPage() {
           p.noiseSeed(generativeSeed);
           p.randomSeed(generativeSeed);
 
-          // Create initial particles
-          const note = getNoteBySlug(selectedNote || "");
+          const note = getNoteBySlug(selectedNote);
           const hue = typeof note?.color === "number" ? note.color : 200;
-          const particleCount = 150;
+          const particleCount = 100;
 
           for (let i = 0; i < particleCount; i++) {
             particles.push({
@@ -112,11 +110,9 @@ export function NoteEncyclopediaPage() {
 
         p.draw = () => {
           p.clear();
-          p.background(247, 244, 239, 0); // paper color with transparency
+          p.background(247, 244, 239, 0);
 
-          // Update and draw particles
           particles.forEach((particle, i) => {
-            // Noise-based movement
             const noiseX = p.noise(particle.x * 0.005, particle.y * 0.005, noiseOffset);
             const noiseY = p.noise(particle.x * 0.005 + 1000, particle.y * 0.005 + 1000, noiseOffset);
 
@@ -128,18 +124,15 @@ export function NoteEncyclopediaPage() {
             particle.x += particle.vx;
             particle.y += particle.vy;
 
-            // Wrap around edges
             if (particle.x < 0) particle.x = p.width;
             if (particle.x > p.width) particle.x = 0;
             if (particle.y < 0) particle.y = p.height;
             if (particle.y > p.height) particle.y = 0;
 
-            // Draw particle
             p.noStroke();
             p.fill(particle.hue, particle.saturation, particle.lightness, particle.alpha * 255);
             p.circle(particle.x, particle.y, particle.size);
 
-            // Draw connections to nearby particles
             p.stroke(particle.hue, particle.saturation, particle.lightness, particle.alpha * 100);
             p.strokeWeight(0.5);
             particles.forEach((other, j) => {
@@ -164,16 +157,18 @@ export function NoteEncyclopediaPage() {
       };
 
       p5InstanceRef.current = new p5(sketch);
+      p5InitializedRef.current = true;
     });
-  }, [selectedNote, generativeSeed]);
+  }, [showGenerativeModal, selectedNote, generativeSeed]);
 
-  // Re-create p5 instance when note or seed changes
+  // Clean up p5 when modal closes or note changes
   useEffect(() => {
-    if (p5InstanceRef.current) {
-      (p5InstanceRef.current as InstanceType<typeof p5>).remove();
+    if (!showGenerativeModal && p5InstanceRef.current) {
+      p5InstanceRef.current.remove();
       p5InstanceRef.current = null;
+      p5InitializedRef.current = false;
     }
-  }, [selectedNote, generativeSeed]);
+  }, [showGenerativeModal]);
 
   const handleNoteClick = (slug: string) => {
     setSelectedNote(slug);
@@ -272,13 +267,10 @@ export function NoteEncyclopediaPage() {
                       )}
                       style={{ animationDelay: `${Math.min(index, 30) * 30}ms`, "--note-hue": hue } as React.CSSProperties}
                     >
-                      <div className="absolute inset-0 bg-[hsl(var(--note-hue)_60%_45%)] opacity-20" aria-hidden="true" />
-                      <img
-                        src={`https://picsum.photos/seed/${note.slug}/300/300.jpg`}
-                        alt=""
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                        aria-hidden="true"
-                      />
+                      {/* SVG note illustration instead of unreliable picsum image */}
+                      <div className="absolute inset-0 bg-[hsl(var(--note-hue)_60%_25%)] flex items-center justify-center group-hover:bg-[hsl(var(--note-hue)_60%_35%)] transition-colors duration-300">
+                        <FlaskConical className="w-16 h-16 text-paper/20 group-hover:text-paper/60 transition-colors" aria-hidden="true" />
+                      </div>
                       <div className="absolute bottom-0 left-0 right-0 p-4">
                         <div className="flex items-center justify-between">
                           <p className="font-display text-sm text-paper drop-shadow-sm">{note.name}</p>
@@ -346,10 +338,10 @@ export function NoteEncyclopediaPage() {
         )}
       </main>
 
-      {/* Generative Art Modal */}
+      {/* Generative Art Modal — p5.js only initializes here */}
       <Modal
         isOpen={showGenerativeModal}
-        onClose={() => setShowGenerativeModal(false)}
+        onClose={() => { setShowGenerativeModal(false); p5InstanceRef.current?.remove(); p5InstanceRef.current = null; p5InitializedRef.current = false; }}
         size="xl"
         title={selectedNote ? getNoteBySlug(selectedNote)?.name || "Olfactory Constellation" : "Olfactory Constellation"}
         description="Generative visualization — each seed reveals a unique molecular dance"
@@ -377,7 +369,7 @@ export function NoteEncyclopediaPage() {
                   onChange={(e) => setGenerativeSeed(parseInt(e.target.value) || 1)}
                   className="w-24 px-3 py-2 bg-surface border border-ash-200 rounded-lg font-mono text-[var(--text-mono)] focus-luxury text-center"
                 />
-                <MagneticButton variant="primary" size="sm" onClick={() => { /* re-render */ }}>
+                <MagneticButton variant="primary" size="sm" onClick={() => { /* re-render via seed change */ }}>
                   <Sparkles className="w-4 h-4 mr-1" />Regenerate
                 </MagneticButton>
               </div>

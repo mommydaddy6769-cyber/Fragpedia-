@@ -1,7 +1,7 @@
 ﻿import { useState, useEffect } from "react";
 import { Sparkles, Search, ArrowRight, BookOpen, Droplets, Users, Award, ChevronRight } from "lucide-react";
 import { clsx } from "clsx";
-import { ThreeHeroCarousel } from "@components/hero/ThreeHeroCarousel";
+import { ThreeHeroCarousel } from "@components/hero";
 import { FeaturedCard } from "@components/ui/FeaturedCard";
 import { MagneticButton } from "@components/ui/MagneticButton";
 import { PaperSurface } from "@components/ui/PaperSurface";
@@ -10,6 +10,7 @@ import { initialFragrances } from "@data/initialFragrances";
 import { noteProfiles, getNoteFamilies } from "@data/noteProfiles";
 import { brands } from "@data/brands";
 import { useNavigate } from "@/router";
+import { FlaskConical } from "lucide-react";
 
 const features = [
   {
@@ -46,7 +47,7 @@ const features = [
 
 const howItWorks = [
   { step: "01", title: "Discover", description: "Browse curated fragrances or search by note, brand, or mood. Our AI-enhanced search understands 'fresh citrus for summer office'." },
-  { step: "02", title: "Explore", description: "Dive into 3D bottles, interactive scent clouds, DNA radars, and accord timelines. Understand a fragrance before you buy." },
+  { step: "02", title: "Explore", description: "Dive into interactive scent clouds, DNA radars, and accord timelines. Understand a fragrance before you buy." },
   { step: "03", title: "Decide", description: "Compare up to 3 side-by-side, check real retailer prices, read community reviews, and add to your collection." },
 ];
 
@@ -95,6 +96,24 @@ const brandSpotlight = brands.slice(0, 4);
 
 const noteTeaser = noteProfiles.slice(0, 7);
 
+// SVG note icon based on hue color
+function NoteIcon({ hue, size = 32 }: { hue: number; size?: number }) {
+  return (
+    <div
+      className="flex items-center justify-center"
+      style={{
+        width: size,
+        height: size,
+        borderRadius: "50%",
+        background: `hsl(${hue} 60% 35%)`,
+        boxShadow: `0 4px 12px hsla(${hue} 60% 45% / 0.4)`,
+      }}
+    >
+      <FlaskConical className={`w-5 h-5 text-paper`} />
+    </div>
+  );
+}
+
 export function HomePage() {
   const navigate = useNavigate();
   const [currentCampaign, setCurrentCampaign] = useState(0);
@@ -102,29 +121,36 @@ export function HomePage() {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentCampaign((prev) => (prev + 1) % campaigns.length);
-    }, 5000);
+    }, 6000);
     return () => clearInterval(interval);
   }, []);
 
   const campaign = campaigns[currentCampaign];
 
   return (
-    <div className="space-y-16 sm:space-y-20 lg:space-y-24">
+    <div className="space-y-20 sm:space-y-24 lg:space-y-32">
       {/* Hero Section */}
-      <section aria-labelledby="hero-heading" className="relative">
+      <section aria-labelledby="hero-heading" className="relative pt-8 sm:pt-16 lg:pt-24 pb-20 sm:pb-24 lg:pb-32">
+        <div className="absolute inset-0 -z-10 overflow-hidden">
+          <div
+            className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-paper/0 to-paper"
+            aria-hidden="true"
+          />
+        </div>
         <ThreeHeroCarousel fragrances={featuredFragrances} />
-        <div className="absolute inset-0 flex items-end justify-center pb-12 pointer-events-none">
-          <div className="pointer-events-auto text-center">
-            <MagneticButton
-              variant="primary"
-              size="lg"
-              onClick={() => navigate("/search")}
-              className="animate-atelier-reveal"
-            >
-              Explore Fragrances
-              <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
-            </MagneticButton>
-          </div>
+        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 text-center pointer-events-none">
+          <p
+            className="font-display text-3xl sm:text-5xl lg:text-6xl font-light tracking-tightest text-ink animate-atelier-reveal mb-2"
+            style={{ animationDelay: "100ms" }}
+          >
+            {featuredFragrances[0]?.name || "Explore"}
+          </p>
+          <p
+            className="font-mono text-xs sm:text-sm tracking-wider text-ash-500 uppercase animate-atelier-reveal"
+            style={{ animationDelay: "200ms" }}
+          >
+            {featuredFragrances[0]?.brand || "Fragrance"}
+          </p>
         </div>
       </section>
 
@@ -132,12 +158,12 @@ export function HomePage() {
       {campaign && (
         <section aria-labelledby="campaign-heading" className="relative">
           <PaperSurface className="relative overflow-hidden" style={{ background: "linear-gradient(135deg, var(--color-gold-50) 0%, var(--color-paper) 100%)" }}>
-            <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-12 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+            <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
               <div className="max-w-2xl animate-atelier-reveal">
                 <p className="font-mono text-[var(--text-mono-small)] text-gold-600 tracking-wider uppercase">
                   {campaign.title.toUpperCase()}
                 </p>
-                <h2 id="campaign-heading" className="editorial-serif text-2xl sm:text-3xl text-ink mt-1 leading-tight">
+                <h2 id="campaign-heading" className="editorial-serif text-2xl sm:text-3xl text-ink mt-2 leading-tight">
                   {campaign.description}
                 </h2>
               </div>
@@ -168,26 +194,26 @@ export function HomePage() {
 
       {/* Features Grid */}
       <section aria-labelledby="features-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <header className="text-center mb-12 animate-atelier-reveal">
-          <h2 id="features-heading" className="editorial-serif text-3xl sm:text-4xl text-ink">
+        <header className="text-center mb-16 animate-atelier-reveal">
+          <h2 id="features-heading" className="editorial-serif text-3xl sm:text-5xl lg:text-6xl text-ink tracking-tight">
             Why Fragpedia?
           </h2>
-          <p className="mt-4 text-ash-600 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-6 text-ash-600 max-w-2xl mx-auto leading-relaxed">
             Built for fragrance enthusiasts who want depth, accuracy, and beauty. Every tool designed to help you understand scent before you commit.
           </p>
         </header>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
           {features.map((feature, index) => (
             <PaperSurface
               key={feature.title}
-              className="p-6 hover:shadow-xl transition-shadow duration-500 animate-atelier-reveal"
-              style={{ animationDelay: `${index * 100}ms` }}
+              className="p-8 hover:shadow-xl transition-shadow duration-700 animate-atelier-reveal border border-ash-200"
+              style={{ animationDelay: `${index * 80}ms` }}
             >
-              <div className="w-12 h-12 rounded-xl bg-gold-50 flex items-center justify-center mb-4" aria-hidden="true">
-                <feature.icon className="w-6 h-6" style={{ color: "var(--color-gold-600)" }} />
+              <div className="w-14 h-14 rounded-2xl bg-gold-50 flex items-center justify-center mb-6 group" aria-hidden="true">
+                <feature.icon className="w-7 h-7" style={{ color: "var(--color-gold-600)" }} />
               </div>
-              <h3 className="font-display text-lg text-ink mb-2">{feature.title}</h3>
-              <p className="text-ash-600 leading-relaxed">{feature.description}</p>
+              <h3 className="font-display text-xl sm:text-2xl text-ink mb-4">{feature.title}</h3>
+              <p className="text-ash-600 leading-relaxed font-sans">{feature.description}</p>
             </PaperSurface>
           ))}
         </div>
@@ -195,25 +221,25 @@ export function HomePage() {
 
       {/* Featured Fragrances */}
       <section aria-labelledby="featured-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 animate-atelier-reveal">
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-12 animate-atelier-reveal">
           <div>
-            <h2 id="featured-heading" className="editorial-serif text-3xl sm:text-4xl text-ink">
+            <h2 id="featured-heading" className="editorial-serif text-3xl sm:text-5xl lg:text-6xl text-ink tracking-tight">
               Featured Fragrances
             </h2>
-            <p className="mt-2 text-ash-600">Curated selections from our community favorites</p>
+            <p className="mt-3 text-ash-600">Curated selections from our community favorites</p>
           </div>
           <MagneticButton variant="ghost" size="sm" onClick={() => navigate("/search")}>
             View All
             <ChevronRight className="w-4 h-4 ml-1" aria-hidden="true" />
           </MagneticButton>
         </header>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {featuredFragrances.map((fragrance, index) => (
             <FeaturedCard
               key={fragrance.id}
               fragrance={fragrance}
               variant="large"
-              className="animate-atelier-reveal"
+              className="animate-atelier-reveal border border-ash-200"
               style={{ animationDelay: `${index * 100}ms` }}
             />
           ))}
@@ -222,27 +248,27 @@ export function HomePage() {
 
       {/* How It Works */}
       <section aria-labelledby="how-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <header className="text-center mb-12 animate-atelier-reveal">
-          <h2 id="how-heading" className="editorial-serif text-3xl sm:text-4xl text-ink">
+        <header className="text-center mb-16 animate-atelier-reveal">
+          <h2 id="how-heading" className="editorial-serif text-3xl sm:text-5xl lg:text-6xl text-ink tracking-tight">
             How It Works
           </h2>
-          <p className="mt-4 text-ash-600 max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-6 text-ash-600 max-w-2xl mx-auto leading-relaxed">
             Three steps to finding your signature scent — no guesswork, just knowledge.
           </p>
         </header>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
           {howItWorks.map((step, index) => (
             <PaperSurface
               key={step.step}
-              className="p-8 relative animate-atelier-reveal"
-              style={{ animationDelay: `${index * 150}ms` }}
+              className="p-10 relative border border-ash-200 hover:shadow-xl transition-shadow duration-700 animate-atelier-reveal"
+              style={{ animationDelay: `${index * 120}ms` }}
             >
-              <div className="absolute -top-3 left-8 w-10 h-10 rounded-full bg-gold-100 flex items-center justify-center font-mono text-gold-600 font-bold text-lg">
+              <div className="absolute -top-4 left-1/2 -translate-x-1/2 w-12 h-12 rounded-full bg-gold-100 flex items-center justify-center font-mono text-gold-600 font-bold text-lg shadow-sm border border-gold-200">
                 {step.step}
               </div>
-              <div className="pt-6">
-                <h3 className="font-display text-xl text-ink mb-3">{step.title}</h3>
-                <p className="text-ash-600 leading-relaxed">{step.description}</p>
+              <div className="pt-8">
+                <h3 className="font-display text-xl sm:text-2xl text-ink mb-4">{step.title}</h3>
+                <p className="text-ash-600 leading-relaxed font-sans">{step.description}</p>
               </div>
             </PaperSurface>
           ))}
@@ -251,44 +277,42 @@ export function HomePage() {
 
       {/* Community Journal Preview */}
       <section aria-labelledby="journal-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 animate-atelier-reveal">
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-12 animate-atelier-reveal">
           <div>
-            <h2 id="journal-heading" className="editorial-serif text-3xl sm:text-4xl text-ink">
+            <h2 id="journal-heading" className="editorial-serif text-3xl sm:text-5xl lg:text-6xl text-ink tracking-tight">
               Community Journal
             </h2>
-            <p className="mt-2 text-ash-600">Real wears, real reviews, real people</p>
+            <p className="mt-3 text-ash-600">Real wears, real reviews, real people</p>
           </div>
           <MagneticButton variant="ghost" size="sm" onClick={() => navigate("/journal")}>
             View Journal
             <ChevronRight className="w-4 h-4 ml-1" aria-hidden="true" />
           </MagneticButton>
         </header>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {journalPreview.map((entry, index) => {
             const fragrance = entry.fragrance;
             return fragrance ? (
               <PaperSurface
                 key={entry.id}
-                className="p-6 animate-atelier-reveal"
+                className="p-8 animate-atelier-reveal border border-ash-200 hover:shadow-xl transition-shadow duration-700"
                 style={{ animationDelay: `${index * 100}ms` }}
               >
-                <div className="flex items-start gap-3 mb-4">
-                  <img
-                    src={fragrance.images.bottle}
-                    alt=""
-                    className="w-16 h-16 rounded-lg object-cover shadow-md"
-                    aria-hidden="true"
+                <div className="flex items-start gap-4 mb-6">
+                  <NoteIcon
+                    hue={typeof fragrance.id === "string" ? fragrance.id.split("-").reduce((a, c) => a + c.length, 0) % 360 : 200}
+                    size={48}
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="font-mono text-[var(--text-mono-small)] text-ash-500">{fragrance.brand}</p>
-                    <h3 className="font-display text-base text-ink truncate">{fragrance.name}</h3>
-                    <div className="flex items-center gap-2 mt-1">
+                    <p className="font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">{fragrance.brand}</p>
+                    <h3 className="font-display text-lg text-ink truncate">{fragrance.name}</h3>
+                    <div className="flex items-center gap-3 mt-3">
                       <span className="font-display" style={{ color: "var(--color-gold-500)" }}>{entry.rating}/5</span>
                       <span className="font-mono text-[var(--text-mono-small)] text-ash-500">{entry.longevity}h • {entry.projection}</span>
                     </div>
                   </div>
                 </div>
-                <p className="text-ash-700 leading-relaxed line-clamp-3 mb-4">{entry.notes}</p>
+                <p className="text-ash-700 leading-relaxed line-clamp-3 mb-6">{entry.notes}</p>
                 <div className="flex items-center gap-4 text-[var(--text-mono-small)] font-mono text-ash-500">
                   <span>{entry.season} • {entry.occasion}</span>
                   <span>Worn {new Date(entry.wornDate).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
@@ -301,63 +325,62 @@ export function HomePage() {
 
       {/* Note Encyclopedia Teaser */}
       <section aria-labelledby="notes-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 animate-atelier-reveal">
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-12 animate-atelier-reveal">
           <div>
-            <h2 id="notes-heading" className="editorial-serif text-3xl sm:text-4xl text-ink">
+            <h2 id="notes-heading" className="editorial-serif text-3xl sm:text-5xl lg:text-6xl text-ink tracking-tight">
               Note Encyclopedia
             </h2>
-            <p className="mt-2 text-ash-600">14 curated profiles — chemistry, origins, pairings, and generative art</p>
+            <p className="mt-3 text-ash-600">14 curated profiles — chemistry, origins, pairings, and generative art</p>
           </div>
           <MagneticButton variant="ghost" size="sm" onClick={() => navigate("/notes")}>
             Explore Notes
             <ChevronRight className="w-4 h-4 ml-1" aria-hidden="true" />
           </MagneticButton>
         </header>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-4">
-          {noteTeaser.map((note, index) => (
-            <button
-              key={note.slug}
-              onClick={() => navigate(`/notes?note=${note.slug}`)}
-              className={clsx(
-                "group relative aspect-square rounded-xl overflow-hidden focus-luxury animate-atelier-reveal",
-                "before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-t before:from-ink/60 before:via-transparent before:to-transparent before:opacity-0 group-hover:before:opacity-100 before:transition-opacity"
-              )}
-              style={{ animationDelay: `${index * 50}ms`, "--note-hue": note.color } as React.CSSProperties}
-            >
-              <div className="absolute inset-0 bg-[hsl(var(--note-hue)_60%_45%)] opacity-20" aria-hidden="true" />
-              <img
-                src={`https://picsum.photos/seed/${note.slug}/200/200.jpg`}
-                alt=""
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                aria-hidden="true"
-              />
-              <div className="absolute bottom-0 left-0 right-0 p-3 text-center">
-                <p className="font-display text-sm text-paper drop-shadow-sm">{note.name}</p>
-                <p className="font-mono text-[var(--text-mono-small)] text-paper/80 capitalize">{note.family}</p>
-              </div>
-            </button>
-          ))}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-5">
+          {noteTeaser.map((note, index) => {
+            const hue = typeof note.color === "number" ? note.color : 200;
+            return (
+              <button
+                key={note.slug}
+                onClick={() => navigate(`/notes?note=${note.slug}`)}
+                className={clsx(
+                  "relative aspect-square rounded-xl overflow-hidden focus-luxury animate-atelier-reveal group",
+                  "before:content-[''] before:absolute before:inset-0 before:bg-gradient-to-t before:from-ink/60 before:via-transparent before:to-transparent before:opacity-0 group-hover:before:opacity-100 before:transition-opacity"
+                )}
+                style={{ animationDelay: `${index * 40}ms`, "--note-hue": hue } as React.CSSProperties}
+              >
+                <div className="absolute inset-0 bg-[hsl(var(--note-hue)_60%_25%)] flex items-center justify-center group-hover:bg-[hsl(var(--note-hue)_60%_35%)] transition-colors duration-300">
+                  <FlaskConical className="w-10 h-10 text-paper/30 group-hover:text-paper/70 transition-colors" aria-hidden="true" />
+                </div>
+                <div className="absolute bottom-0 left-0 right-0 p-3 text-center">
+                  <p className="font-display text-sm text-paper drop-shadow-sm">{note.name}</p>
+                  <p className="font-mono text-[var(--text-mono-small)] text-paper/80 capitalize">{note.family}</p>
+                </div>
+              </button>
+            );
+          })}
         </div>
-        <p className="mt-6 text-center text-ash-500 font-mono text-[var(--text-mono-small)]">
+        <p className="mt-8 text-center text-ash-500 font-mono text-[var(--text-mono-small)]">
           {noteProfiles.length} notes total • {getNoteFamilies().length} families
         </p>
       </section>
 
       {/* Brand Spotlight */}
       <section aria-labelledby="brands-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8 animate-atelier-reveal">
+        <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-6 mb-12 animate-atelier-reveal">
           <div>
-            <h2 id="brands-heading" className="editorial-serif text-3xl sm:text-4xl text-ink">
+            <h2 id="brands-heading" className="editorial-serif text-3xl sm:text-5xl lg:text-6xl text-ink tracking-tight">
               Brand Spotlight
             </h2>
-            <p className="mt-2 text-ash-600">{brands.length}+ houses — from heritage to artisan</p>
+            <p className="mt-3 text-ash-600">{brands.length}+ houses — from heritage to artisan</p>
           </div>
           <MagneticButton variant="ghost" size="sm" onClick={() => navigate("/search")}>
             Browse All Brands
             <ChevronRight className="w-4 h-4 ml-1" aria-hidden="true" />
           </MagneticButton>
         </header>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {brandSpotlight.map((brand, index) => (
             <button
               key={brand.slug}
@@ -366,25 +389,25 @@ export function HomePage() {
               style={{ animationDelay: `${index * 100}ms` }}
             >
               <PaperSurface
-                className="p-6 hover:shadow-xl transition-shadow duration-500 animate-atelier-reveal group-hover:shadow-xl"
+                className="p-8 hover:shadow-xl transition-shadow duration-700 border border-ash-200 group-hover:border-gold-300 animate-atelier-reveal"
                 withGrain
               >
-                <div className="flex items-start gap-4">
-                  <div className="w-14 h-14 rounded-xl bg-gold-50 flex items-center justify-center flex-shrink-0 group-hover:bg-gold-100 transition-colors" aria-hidden="true">
-                    <Sparkles className="w-7 h-7" style={{ color: "var(--color-gold-600)" }} />
+                <div className="flex items-start gap-5">
+                  <div className="w-16 h-16 rounded-2xl bg-gold-50 flex items-center justify-center flex-shrink-0 group-hover:bg-gold-100 transition-colors" aria-hidden="true">
+                    <Sparkles className="w-8 h-8" style={{ color: "var(--color-gold-600)" }} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-display text-lg text-ink truncate group-hover:text-gold-600 transition-colors">{brand.name}</h3>
-                    <p className="font-mono text-[var(--text-mono-small)] text-ash-500 mb-2">{brand.country} • Est. {brand.founded}</p>
-                    <p className="text-ash-600 text-sm line-clamp-2 mb-3">{brand.description}</p>
-                    <div className="flex flex-wrap gap-1">
+                    <h3 className="font-display text-xl sm:text-lg text-ink truncate group-hover:text-gold-600 transition-colors">{brand.name}</h3>
+                    <p className="font-mono text-[var(--text-mono-small)] text-ash-500 mb-3">{brand.country} • Est. {brand.founded}</p>
+                    <p className="text-ash-600 text-sm leading-relaxed line-clamp-2 mb-4">{brand.description}</p>
+                    <div className="flex flex-wrap gap-1.5">
                       {Object.entries(brand.dna)
                         .sort((a, b) => b[1] - a[1])
                         .slice(0, 3)
                         .map(([key, value]) => (
                           <span
                             key={key}
-                            className="px-2 py-0.5 bg-ash-100 text-ash-600 font-mono text-[var(--text-mono-small)] rounded-full"
+                            className="px-2.5 py-0.5 bg-ash-100 text-ash-600 font-mono text-[var(--text-mono-small)] rounded-full border border-ash-200"
                           >
                             {key} {value}%
                           </span>
@@ -400,13 +423,13 @@ export function HomePage() {
 
       {/* CTA / Newsletter */}
       <section aria-labelledby="cta-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative">
-        <PaperSurface className="relative overflow-hidden p-12 sm:p-16 lg:p-20 text-center" style={{ background: "linear-gradient(135deg, var(--color-ink) 0%, var(--color-ash-900) 100%)" }}>
+        <PaperSurface className="relative overflow-hidden p-12 sm:p-16 lg:p-24 text-center" style={{ background: "linear-gradient(135deg, var(--color-ink) 0%, var(--color-ash-900) 100%)" }}>
           <div className="relative z-10 max-w-2xl mx-auto animate-atelier-reveal">
-            <Sparkles className="w-12 h-12 mx-auto mb-6" style={{ color: "var(--color-gold-400)" }} aria-hidden="true" />
-            <h2 id="cta-heading" className="editorial-serif text-3xl sm:text-4xl lg:text-5xl text-paper mb-4">
+            <Sparkles className="w-14 h-14 mx-auto mb-8" style={{ color: "var(--color-gold-400)" }} aria-hidden="true" />
+            <h2 id="cta-heading" className="editorial-serif text-3xl sm:text-4xl lg:text-5xl text-paper mb-6 tracking-tight">
               Ready to Find Your Scent?
             </h2>
-            <p className="text-ash-300 mb-8 leading-relaxed">
+            <p className="text-ash-300 mb-10 leading-relaxed text-lg">
               Join thousands of fragrance enthusiasts. Build your collection, track your journey, and discover scents that tell your story.
             </p>
             <form className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" onSubmit={(e) => e.preventDefault()}>
@@ -415,7 +438,7 @@ export function HomePage() {
                 type="email"
                 id="email"
                 placeholder="Enter your email"
-                className="flex-1 px-4 py-3 bg-paper/10 border border-ash-700 rounded-lg text-paper placeholder-ash-500 focus-luxury font-sans"
+                className="flex-1 px-5 py-4 bg-paper/10 border border-ash-700 rounded-xl text-paper placeholder-ash-500 focus-luxury font-sans outline-none focus:border-gold-400 focus:ring-1 focus:ring-gold-400"
                 required
               />
               <MagneticButton variant="primary" type="submit" size="lg">
@@ -423,12 +446,12 @@ export function HomePage() {
                 <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
               </MagneticButton>
             </form>
-            <p className="mt-6 font-mono text-[var(--text-mono-small)] text-ash-500">
-              No spam. Unsubscribe anytime. <a href="/privacy" className="underline hover:text-gold-400">Privacy Policy</a>
+            <p className="mt-8 font-mono text-[var(--text-mono-small)] text-ash-500">
+              No spam. Unsubscribe anytime. <a href="/privacy" className="underline hover:text-gold-400 transition-colors">Privacy Policy</a>
             </p>
           </div>
           {/* Decorative grain overlay */}
-          <div className="absolute inset-0 opacity-5 pointer-events-none" aria-hidden="true">
+          <div className="absolute inset-0 opacity-8 pointer-events-none" aria-hidden="true">
             <svg viewBox="0 0 400 400" preserveAspectRatio="none" className="w-full h-full">
               <filter id="noise">
                 <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="4" stitchTiles="stitch" />

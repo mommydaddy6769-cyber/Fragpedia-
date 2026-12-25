@@ -3,7 +3,7 @@ import { Heart, Scale, Layers, ThermometerSun, Truck, Star, MessageSquare, Check
 import { clsx } from "clsx";
 import { useParams, useNavigate } from "@/router";
 import { initialFragrances, getFragranceBySlug } from "@data/initialFragrances";
-import { Bottle3D } from "@components/hero";
+import { CSSBottle } from "@components/hero";
 import { ScentCloud } from "@components/fragrance/ScentCloud";
 import { NotePyramid } from "@components/fragrance/NotePyramid";
 import { DNARadar } from "@components/fragrance/DNARadar";
@@ -253,8 +253,8 @@ export function FragranceDetailPage() {
       <main id="main-content" className="pt-20 lg:pt-16">
         {/* Hero Section with 3D Bottle */}
         <section id="hero" className="relative min-h-[60vh] lg:min-h-[70vh] flex items-center">
-          <div className="absolute inset-0" aria-hidden="true">
-            <Bottle3D fragranceId={fragrance.id} brand={fragrance.brand} name={fragrance.name} topNote={topNote} className="w-full h-full" />
+          <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+            <CSSBottle fragranceId={fragrance.id} brand={fragrance.brand} name={fragrance.name} topNote={topNote} size="lg" />
           </div>
           <div className="absolute inset-0 bg-gradient-to-t from-paper/90 via-transparent to-transparent pointer-events-none" aria-hidden="true" />
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24 flex items-end">
