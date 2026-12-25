@@ -1,6 +1,7 @@
-import { useRef, useEffect, useMemo } from "react";
-import * as THREE from "three";
-import { accentVariants } from "@design/tokens";
+import { useRef, useEffect, useMemo } from 'react';
+import { clsx } from 'clsx';
+import * as THREE from 'three';
+import { accentVariants } from '@design/tokens';
 
 interface Bottle3DProps {
   fragranceId: string;
@@ -16,9 +17,9 @@ const BOTTLE_PROFILE = [
   [0, 0],
   [0.42, 0.06],
   [0.47, 0.34],
-  [0.51, 0.80],
-  [0.53, 1.10],
-  [0.53, 1.30],
+  [0.51, 0.8],
+  [0.53, 1.1],
+  [0.53, 1.3],
   [0.42, 1.44],
   [0.27, 1.58],
   [0.25, 1.86],
@@ -31,7 +32,7 @@ export function Bottle3D({
   brand,
   name,
   topNote,
-  className = "",
+  className = '',
   size = 1,
   interactive = false,
 }: Bottle3DProps) {
@@ -42,8 +43,8 @@ export function Bottle3D({
   const animationRef = useRef<number | null>(null);
   const bottleGroupRef = useRef<THREE.Group | null>(null);
 
-  const variants = accentVariants(fragranceId);
-  const baseColor: string = variants.base ?? "#D4A856";
+  const variants = useMemo(() => accentVariants(fragranceId), [fragranceId]);
+  const baseColor: string = variants.base ?? '#D4A856';
   const accentColor = useMemo(() => new THREE.Color(baseColor), [baseColor]);
 
   useEffect(() => {
@@ -109,23 +110,23 @@ export function Bottle3D({
     });
 
     const createLabelTexture = () => {
-      const canvas = document.createElement("canvas");
+      const canvas = document.createElement('canvas');
       canvas.width = 1024;
       canvas.height = 256;
-      const ctx = canvas.getContext("2d")!;
-      ctx.fillStyle = "rgba(255,255,255,0.82)";
+      const ctx = canvas.getContext('2d')!;
+      ctx.fillStyle = 'rgba(255,255,255,0.82)';
       ctx.fillRect(0, 0, 1024, 256);
       ctx.font = '600 36px "JetBrains Mono"';
       ctx.fillStyle = variants.base;
-      ctx.textAlign = "center";
-      ctx.fillText(brand.toUpperCase(), 512, 60);
+      ctx.textAlign = 'center';
+      ctx.fillText(brand, 512, 60);
       ctx.font = '400 48px "Bodoni Moda"';
-      ctx.fillStyle = "#141210";
+      ctx.fillStyle = '#141210';
       ctx.fillText(name, 512, 130);
       ctx.font = '400 24px "JetBrains Mono"';
-      ctx.fillStyle = "#6E6B64";
+      ctx.fillStyle = '#6E6B64';
       ctx.fillText(topNote, 512, 180);
-      ctx.strokeStyle = "#D4A856";
+      ctx.strokeStyle = '#D4A856';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(200, 200);
@@ -252,10 +253,10 @@ export function Bottle3D({
       renderer.setSize(newWidth, newHeight);
     };
 
-    window.addEventListener("resize", handleResize);
+    window.addEventListener('resize', handleResize);
 
     return () => {
-      window.removeEventListener("resize", handleResize);
+      window.removeEventListener('resize', handleResize);
       if (animationRef.current) cancelAnimationFrame(animationRef.current);
       renderer.dispose();
       glassGeometry.dispose();
@@ -274,13 +275,13 @@ export function Bottle3D({
       labelTexture.dispose();
       renderer.domElement.remove();
     };
-  }, [fragranceId, brand, name, topNote, size, interactive, variants, baseColor, accentColor]);
+  }, [fragranceId, brand, name, topNote, size, interactive, baseColor, accentColor]);
 
   return (
     <div
       ref={containerRef}
-      className={className}
-      style={{ width: "100%", height: "100%", minHeight: 300 }}
+      className={clsx('w-full h-full', className)}
+      style={{ width: '100%', height: '100%' }}
       aria-hidden="true"
     />
   );

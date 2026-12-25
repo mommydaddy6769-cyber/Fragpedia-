@@ -48,7 +48,7 @@ function ToastItem({ toast, onRemove, reducedMotion }: { toast: Toast; onRemove:
       role="alert"
       aria-live="polite"
     >
-      <Icon className="w-5 h-5 flex-shrink-0 mt-0.5" aria-hidden="true" />
+      <Icon className="w-5 h-5 flex-shrink-0 mt-1" aria-hidden="true" />
       <div className="flex-1 min-w-0">
         <p className="font-sans font-medium">{toast.title}</p>
         {toast.message && <p className="text-sm mt-1 opacity-90">{toast.message}</p>}

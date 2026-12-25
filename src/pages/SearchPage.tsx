@@ -3,6 +3,7 @@ import { Search, X, ChevronLeft, ChevronRight, ChevronUp, ChevronDown, SlidersHo
 import { clsx } from "clsx";
 import { useSearchParams } from "@/router";
 import { initialFragrances, searchFragrances, buildFacets } from "@data/initialFragrances";
+import type { SearchOptions } from "@data/initialFragrances";
 import { FeaturedCard } from "@components/ui/FeaturedCard";
 import { MagneticButton } from "@components/ui/MagneticButton";
 import { PaperSurface } from "@components/ui/PaperSurface";
@@ -68,14 +69,22 @@ export function SearchPage() {
 
   const facets = useMemo(() => buildFacets(initialFragrances), []);
 
-  const filterGroups = useMemo(() => [
-    { key: "brands", label: "Brand", options: facets.brands.map((b: string) => ({ value: b, label: b, count: 0 })), multiple: true },
-    { key: "concentrations", label: "Concentration", options: facets.concentrations.map((c: string) => ({ value: c, label: c, count: 0 })), multiple: true },
-    { key: "notes", label: "Notes", options: facets.notes.map((n: string) => ({ value: n, label: n, count: 0 })), multiple: true },
-    { key: "accords", label: "Accords", options: facets.accords.map((a: string) => ({ value: a, label: a, count: 0 })), multiple: true },
-    { key: "seasons", label: "Season", options: facets.seasons.map((s: string) => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1), count: 0 })), multiple: true },
-    { key: "projection", label: "Projection", options: facets.projections.map((p: string) => ({ value: p, label: p, count: 0 })), multiple: true },
-  ], [facets]);
+  const filterGroups = useMemo(() => {
+    const countFor = (key: string, value: string): number => {
+      const options: SearchOptions = {};
+      (options as Record<string, string[]>)[key] = [value];
+      return searchFragrances(initialFragrances, options).length;
+    };
+
+    return [
+      { key: "brands", label: "Brand", options: facets.brands.map((b: string) => ({ value: b, label: b, count: countFor("brands", b) })), multiple: true },
+      { key: "concentrations", label: "Concentration", options: facets.concentrations.map((c: string) => ({ value: c, label: c, count: countFor("concentrations", c) })), multiple: true },
+      { key: "notes", label: "Notes", options: facets.notes.map((n: string) => ({ value: n, label: n, count: countFor("notes", n) })), multiple: true },
+      { key: "accords", label: "Accords", options: facets.accords.map((a: string) => ({ value: a, label: a, count: countFor("accords", a) })), multiple: true },
+      { key: "seasons", label: "Season", options: facets.seasons.map((s: string) => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1), count: countFor("seasons", s) })), multiple: true },
+      { key: "projection", label: "Projection", options: facets.projections.map((p: string) => ({ value: p, label: p, count: countFor("projection", p) })), multiple: true },
+    ];
+  }, [facets]);
 
   const filteredFragrances = useMemo(() => {
     const searchOptions: {
@@ -219,14 +228,14 @@ export function SearchPage() {
         <div className="lg:hidden px-4 py-3 border-t border-ash-100">
           <MagneticButton
             variant="secondary"
-            className="w-full justify-between"
+            className="w-full min-h-[44px] justify-between"
             onClick={() => setMobileFilterOpen(!mobileFilterOpen)}
           >
             <span className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4" />
               Filters
               {hasActiveFilters && (
-                <span className="px-2 py-0.5 bg-gold-100 text-gold-700 rounded-full font-mono text-[var(--text-mono-small)]">
+                <span className="px-2 py-1 bg-gold-100 text-gold-700 rounded-full font-mono text-[var(--text-mono-small)]">
                   {Object.values(filters).reduce((acc, v) => acc + (Array.isArray(v) ? v.length : 0), 0) + (priceRange[1] < 50000 ? 1 : 0) + (longevityMin > 0 ? 1 : 0)}
                 </span>
               )}
@@ -255,7 +264,7 @@ export function SearchPage() {
               <div className="absolute right-0 top-0 bottom-0 w-full max-w-sm bg-paper shadow-xl overflow-y-auto p-6 animate-atelier-reveal">
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="editorial-serif text-xl text-ink">Filters</h2>
-                  <MagneticButton variant="ghost" size="sm" onClick={() => setMobileFilterOpen(false)}>
+                  <MagneticButton variant="ghost" size="sm" onClick={() => setMobileFilterOpen(false)} className="touch-target">
                     <X className="w-5 h-5" />
                   </MagneticButton>
                 </div>

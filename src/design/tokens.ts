@@ -251,7 +251,7 @@ export const motion = {
 export const zIndex = {
   base: 0,
   dropdown: 100,
-  sticky: 200,        // Navigation
+  sticky: 50,         // Navigation (stays above content, below modals/popovers)
   sheet: 300,         // Bottom sheets, side panels
   modal: 400,         // Dialogs, full-screen modals
   popover: 500,       // Tooltips, popovers

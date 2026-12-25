@@ -136,7 +136,7 @@ export function FilterPanel({
                 })}
 
                 {activeValues.length > 0 && (
-                  <div className="flex flex-wrap gap-1.5 pt-2 border-t border-ash-200">
+                  <div className="flex flex-wrap gap-2 pt-2 border-t border-ash-200">
                     {activeValues.map((value) => {
                       const option = group.options.find((o) => o.value === value);
                       return (
@@ -159,7 +159,7 @@ export function FilterPanel({
 
         {hasActiveFilters && (
           <div className="pt-4 border-t border-ash-200">
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {Object.entries(filters)
                 .filter(([, values]) => values.length > 0)
                 .flatMap(([groupKey, values]) => {

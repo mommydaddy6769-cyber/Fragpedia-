@@ -64,7 +64,7 @@ export function WeatherSeasons({ fragrance, className = "" }: WeatherSeasonsProp
                 <span className="font-sans text-sm font-medium text-ash-700">{weatherLabels[weather]}</span>
                 <span
                   className={clsx(
-                    "font-mono text-[var(--text-mono-small)] px-2 py-0.5 rounded-full",
+                    "font-mono text-[var(--text-mono-small)] px-2 py-1 rounded-full",
                     rating === "ideal" && "bg-teal-100 text-teal-700",
                     rating === "good" && "bg-gold-100 text-gold-700",
                     rating === "avoid" && "bg-red-100 text-red-700",
@@ -92,11 +92,11 @@ export function WeatherSeasons({ fragrance, className = "" }: WeatherSeasonsProp
                 )}
                 aria-pressed={rating === "ideal"}
               >
-                <span className="font-display text-lg" style={{ color: getSeasonRatingColor(rating) }}>{seasonLabels[season].charAt(0)}</span>
+                <span className="font-mono text-lg" style={{ color: getSeasonRatingColor(rating) }}>{seasonLabels[season].charAt(0)}</span>
                 <span className="font-sans text-sm font-medium text-ash-700">{seasonLabels[season]}</span>
                 <span
                   className={clsx(
-                    "font-mono text-[var(--text-mono-small)] px-2 py-0.5 rounded-full",
+                    "font-mono text-[var(--text-mono-small)] px-2 py-1 rounded-full",
                     rating === "ideal" && "bg-teal-100 text-teal-700",
                     rating === "good" && "bg-gold-100 text-gold-700",
                     rating === "avoid" && "bg-red-100 text-red-700",
@@ -140,7 +140,7 @@ export function WeatherSeasons({ fragrance, className = "" }: WeatherSeasonsProp
                 <span className="font-sans text-sm text-ash-700 capitalize">{occasion}</span>
                 <span
                   className={clsx(
-                    "font-mono text-[var(--text-mono-small)] px-2 py-0.5 rounded-full ml-auto",
+                    "font-mono text-[var(--text-mono-small)] px-2 py-1 rounded-full ml-auto",
                     rating === "ideal" && "bg-teal-100 text-teal-700",
                     rating === "good" && "bg-gold-100 text-gold-700",
                     rating === "avoid" && "bg-red-100 text-red-700",

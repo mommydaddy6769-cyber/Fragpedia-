@@ -91,7 +91,7 @@ export function PersonalReview({
                 />
               ))}
             </div>
-            <span className="font-display text-xl" style={{ color: variants.base }}>
+            <span className="font-mono text-xl" style={{ color: variants.base }}>
               {userReview.rating.toFixed(1)}/5
             </span>
           </div>
@@ -99,19 +99,19 @@ export function PersonalReview({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-4 pt-4 border-t border-ash-200">
             <div>
               <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Longevity</p>
-              <p className="font-display text-lg text-ink">{userReview.longevity}h</p>
+              <p className="font-mono text-lg text-ink">{userReview.longevity}h</p>
             </div>
             <div>
               <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Projection</p>
-              <p className="font-sans text-sm text-ink">{projectionLabels[userReview.projection]}</p>
+              <p className="font-mono text-[var(--text-mono)] text-ink">{projectionLabels[userReview.projection]}</p>
             </div>
             <div>
               <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Weather</p>
-              <p className="font-sans text-sm text-ink capitalize">{userReview.weather}</p>
+              <p className="font-mono text-[var(--text-mono)] text-ink capitalize">{userReview.weather}</p>
             </div>
             <div>
               <p className="font-mono text-[var(--text-mono-small)] text-ash-500">Season</p>
-              <p className="font-sans text-sm text-ink capitalize">{userReview.season}</p>
+              <p className="font-mono text-[var(--text-mono)] text-ink capitalize">{userReview.season}</p>
             </div>
           </div>
 

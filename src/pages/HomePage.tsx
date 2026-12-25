@@ -1,5 +1,5 @@
-﻿import { useState, useEffect } from "react";
-import { Sparkles, Search, ArrowRight, BookOpen, Droplets, Users, Award, ChevronRight } from "lucide-react";
+﻿import { useState, useEffect, useCallback } from "react";
+import { Sparkles, Search, ArrowRight, BookOpen, Droplets, Users, Award, ChevronRight, CheckCircle } from "lucide-react";
 import { clsx } from "clsx";
 import { ThreeHeroCarousel } from "@components/hero";
 import { FeaturedCard } from "@components/ui/FeaturedCard";
@@ -10,7 +10,10 @@ import { initialFragrances } from "@data/initialFragrances";
 import { noteProfiles, getNoteFamilies } from "@data/noteProfiles";
 import { brands } from "@data/brands";
 import { useNavigate } from "@/router";
-import { FlaskConical } from "lucide-react";
+import { useToast } from "@hooks/useToast";
+import { ToastContainer } from "@components/ui/Toast";
+import { Modal } from "@components/ui/Modal";
+import { NoteVisual, noteSeed } from "@components/fragrance/NoteVisual";
 
 const features = [
   {
@@ -26,7 +29,7 @@ const features = [
   {
     icon: BookOpen,
     title: "Note Encyclopedia",
-    description: "14 curated note profiles with chemistry, origins, pairings, substitutes, and generative art.",
+    description: `${noteProfiles.length} curated note profiles with chemistry, origins, pairings, substitutes, and generative art.`,
   },
   {
     icon: Users,
@@ -96,27 +99,46 @@ const brandSpotlight = brands.slice(0, 4);
 
 const noteTeaser = noteProfiles.slice(0, 7);
 
-// SVG note icon based on hue color
-function NoteIcon({ hue, size = 32 }: { hue: number; size?: number }) {
+// SVG note icon based on hue color; clickable when onClick is provided
+function NoteIcon({ hue, size = 32, onClick }: { hue: number; size?: number; onClick?: () => void }) {
+  const mark = <Sparkles className="w-5 h-5 text-paper" aria-hidden="true" />;
+  const circleStyle = {
+    width: size,
+    height: size,
+    borderRadius: "50%",
+    background: `hsl(${hue} 60% 35%)`,
+    boxShadow: `0 4px 12px hsla(${hue} 60% 45% / 0.4)`,
+  };
+  if (!onClick) {
+    return (
+      <div className="flex items-center justify-center" style={circleStyle}>
+        {mark}
+      </div>
+    );
+  }
   return (
-    <div
-      className="flex items-center justify-center"
-      style={{
-        width: size,
-        height: size,
-        borderRadius: "50%",
-        background: `hsl(${hue} 60% 35%)`,
-        boxShadow: `0 4px 12px hsla(${hue} 60% 45% / 0.4)`,
-      }}
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex items-center justify-center focus-luxury"
+      style={circleStyle}
+      aria-label="View generative visual"
     >
-      <FlaskConical className={`w-5 h-5 text-paper`} />
-    </div>
+      {mark}
+    </button>
   );
 }
 
 export function HomePage() {
   const navigate = useNavigate();
+  const { toasts, addToast, removeToast } = useToast();
   const [currentCampaign, setCurrentCampaign] = useState(0);
+  const [showGenerative, setShowGenerative] = useState(false);
+  const [generativeSeed, setGenerativeSeed] = useState(1);
+  const [newsletter, setNewsletter] = useState<{ email: string; status: "idle" | "submitting" | "success" | "error" }>({
+    email: "",
+    status: "idle",
+  });
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -127,10 +149,37 @@ export function HomePage() {
 
   const campaign = campaigns[currentCampaign];
 
+  const handleNewsletterSubmit = useCallback(async (e: React.FormEvent) => {
+    e.preventDefault();
+    const email = newsletter.email.trim();
+    if (!email) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      addToast({ type: "error", title: "Please enter a valid email address" });
+      return;
+    }
+    setNewsletter((prev) => ({ ...prev, status: "submitting" }));
+    try {
+      // Persist the subscription locally — there is no backend endpoint yet,
+      // so this is the real destination of record until one is wired up.
+      const stored: string[] = JSON.parse(localStorage.getItem("fragpedia-newsletter") || "[]");
+      if (!stored.includes(email)) {
+        stored.push(email);
+        localStorage.setItem("fragpedia-newsletter", JSON.stringify(stored));
+      }
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      setNewsletter({ email: "", status: "success" });
+      addToast({ type: "success", title: "Subscribed", message: "You'll hear about new releases and restocks first." });
+    } catch {
+      setNewsletter((prev) => ({ ...prev, status: "error" }));
+      addToast({ type: "error", title: "Subscription failed", message: "Please try again later." });
+    }
+  }, [newsletter.email, addToast]);
+
   return (
-    <div className="space-y-20 sm:space-y-24 lg:space-y-32">
+    <>
+      <div className="space-y-16 sm:space-y-20 lg:space-y-24">
       {/* Hero Section */}
-      <section aria-labelledby="hero-heading" className="relative pt-8 sm:pt-16 lg:pt-24 pb-20 sm:pb-24 lg:pb-32">
+      <section aria-labelledby="hero-heading" className="relative pt-8 sm:pt-16 lg:pt-24 pb-12 sm:pb-16 lg:pb-20">
         <div className="absolute inset-0 -z-10 overflow-hidden">
           <div
             className="absolute top-0 left-0 w-full h-32 bg-gradient-to-b from-paper/0 to-paper"
@@ -138,20 +187,6 @@ export function HomePage() {
           />
         </div>
         <ThreeHeroCarousel fragrances={featuredFragrances} />
-        <div className="absolute bottom-16 left-1/2 -translate-x-1/2 text-center pointer-events-none">
-          <p
-            className="font-display text-3xl sm:text-5xl lg:text-6xl font-light tracking-tightest text-ink animate-atelier-reveal mb-2"
-            style={{ animationDelay: "100ms" }}
-          >
-            {featuredFragrances[0]?.name || "Explore"}
-          </p>
-          <p
-            className="font-mono text-xs sm:text-sm tracking-wider text-ash-500 uppercase animate-atelier-reveal"
-            style={{ animationDelay: "200ms" }}
-          >
-            {featuredFragrances[0]?.brand || "Fragrance"}
-          </p>
-        </div>
       </section>
 
       {/* Campaign Banner */}
@@ -160,8 +195,8 @@ export function HomePage() {
           <PaperSurface className="relative overflow-hidden" style={{ background: "linear-gradient(135deg, var(--color-gold-50) 0%, var(--color-paper) 100%)" }}>
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-10 sm:py-14 lg:py-20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
               <div className="max-w-2xl animate-atelier-reveal">
-                <p className="font-mono text-[var(--text-mono-small)] text-gold-600 tracking-wider uppercase">
-                  {campaign.title.toUpperCase()}
+                <p className="font-mono text-[var(--text-mono-small)] text-gold-600 tracking-tight capitalize">
+                  {campaign.title}
                 </p>
                 <h2 id="campaign-heading" className="editorial-serif text-2xl sm:text-3xl text-ink mt-2 leading-tight">
                   {campaign.description}
@@ -175,6 +210,7 @@ export function HomePage() {
                   {campaigns.map((_, index) => (
                     <button
                       key={index}
+                      type="button"
                       role="tab"
                       aria-selected={index === currentCampaign}
                       aria-label={`Campaign ${index + 1}`}
@@ -302,12 +338,16 @@ export function HomePage() {
                   <NoteIcon
                     hue={typeof fragrance.id === "string" ? fragrance.id.split("-").reduce((a: number, c: string) => a + c.length, 0) % 360 : 200}
                     size={48}
+                    onClick={() => {
+                      setGenerativeSeed(noteSeed(fragrance.id));
+                      setShowGenerative(true);
+                    }}
                   />
                   <div className="flex-1 min-w-0">
-                    <p className="font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">{fragrance.brand}</p>
+                    <p className="font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight capitalize">{fragrance.brand}</p>
                     <h3 className="font-display text-lg text-ink truncate">{fragrance.name}</h3>
                     <div className="flex items-center gap-3 mt-3">
-                      <span className="font-display" style={{ color: "var(--color-gold-500)" }}>{entry.rating}/5</span>
+                      <span className="font-mono" style={{ color: "var(--color-gold-500)" }}>{entry.rating}/5</span>
                       <span className="font-mono text-[var(--text-mono-small)] text-ash-500">{entry.longevity}h • {entry.projection}</span>
                     </div>
                   </div>
@@ -330,14 +370,14 @@ export function HomePage() {
             <h2 id="notes-heading" className="editorial-serif text-3xl sm:text-5xl lg:text-6xl text-ink tracking-tight">
               Note Encyclopedia
             </h2>
-            <p className="mt-3 text-ash-600">14 curated profiles — chemistry, origins, pairings, and generative art</p>
+            <p className="mt-3 text-ash-600">{noteProfiles.length} curated profiles — chemistry, origins, pairings, and generative art</p>
           </div>
           <MagneticButton variant="ghost" size="sm" onClick={() => navigate("/notes")}>
             Explore Notes
             <ChevronRight className="w-4 h-4 ml-1" aria-hidden="true" />
           </MagneticButton>
         </header>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-7 gap-5">
           {noteTeaser.map((note, index) => {
             const hue = typeof note.color === "number" ? note.color : 200;
             return (
@@ -351,10 +391,21 @@ export function HomePage() {
                 style={{ animationDelay: `${index * 40}ms`, "--note-hue": hue } as React.CSSProperties}
               >
                 <div className="absolute inset-0 bg-[hsl(var(--note-hue)_60%_25%)] flex items-center justify-center group-hover:bg-[hsl(var(--note-hue)_60%_35%)] transition-colors duration-300">
-                  <FlaskConical className="w-10 h-10 text-paper/30 group-hover:text-paper/70 transition-colors" aria-hidden="true" />
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setGenerativeSeed(noteSeed(note.slug));
+                      setShowGenerative(true);
+                    }}
+                    className="p-1 rounded-full bg-paper/60 backdrop-blur-sm hover:bg-paper transition-colors"
+                    aria-label={`View generative visual for ${note.name}`}
+                  >
+                    <Sparkles className="w-6 h-6 text-gold-600" />
+                  </button>
                 </div>
                 <div className="absolute bottom-0 left-0 right-0 p-3 text-center">
-                  <p className="font-display text-sm text-paper drop-shadow-sm">{note.name}</p>
+                  <p className="font-mono text-[var(--text-mono)] text-paper drop-shadow-sm">{note.name}</p>
                   <p className="font-mono text-[var(--text-mono-small)] text-paper/80 capitalize">{note.family}</p>
                 </div>
               </button>
@@ -384,6 +435,7 @@ export function HomePage() {
           {brandSpotlight.map((brand, index) => (
             <button
               key={brand.slug}
+              type="button"
               onClick={() => navigate(`/brand/${brand.slug}`)}
               className="group w-full text-left focus-luxury"
               style={{ animationDelay: `${index * 100}ms` }}
@@ -400,14 +452,14 @@ export function HomePage() {
                     <h3 className="font-display text-xl sm:text-lg text-ink truncate group-hover:text-gold-600 transition-colors">{brand.name}</h3>
                     <p className="font-mono text-[var(--text-mono-small)] text-ash-500 mb-3">{brand.country} • Est. {brand.founded}</p>
                     <p className="text-ash-600 text-sm leading-relaxed line-clamp-2 mb-4">{brand.description}</p>
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap gap-2">
                       {Object.entries(brand.dna)
                         .sort((a, b) => b[1] - a[1])
                         .slice(0, 3)
                         .map(([key, value]) => (
                           <span
                             key={key}
-                            className="px-2.5 py-0.5 bg-ash-100 text-ash-600 font-mono text-[var(--text-mono-small)] rounded-full border border-ash-200"
+                            className="px-2 py-1 bg-ash-100 text-ash-600 font-mono text-[var(--text-mono-small)] rounded-full border border-ash-200"
                           >
                             {key} {value}%
                           </span>
@@ -423,7 +475,7 @@ export function HomePage() {
 
       {/* CTA / Newsletter */}
       <section aria-labelledby="cta-heading" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative">
-        <PaperSurface className="relative overflow-hidden p-12 sm:p-16 lg:p-24 text-center" style={{ background: "linear-gradient(135deg, var(--color-ink) 0%, var(--color-ash-900) 100%)" }}>
+        <PaperSurface as="section" className="relative overflow-hidden p-12 sm:p-16 lg:p-24 text-center" style={{ background: "linear-gradient(135deg, var(--color-ink) 0%, var(--color-ash-900) 100%)" }}>
           <div className="relative z-10 max-w-2xl mx-auto animate-atelier-reveal">
             <Sparkles className="w-14 h-14 mx-auto mb-8" style={{ color: "var(--color-gold-400)" }} aria-hidden="true" />
             <h2 id="cta-heading" className="editorial-serif text-3xl sm:text-4xl lg:text-5xl text-paper mb-6 tracking-tight">
@@ -432,23 +484,55 @@ export function HomePage() {
             <p className="text-ash-300 mb-10 leading-relaxed text-lg">
               Join thousands of fragrance enthusiasts. Build your collection, track your journey, and discover scents that tell your story.
             </p>
-            <form className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto" onSubmit={(e) => e.preventDefault()}>
+            <form
+              className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
+              onSubmit={handleNewsletterSubmit}
+            >
               <label htmlFor="email" className="sr-only">Email address</label>
               <input
                 type="email"
                 id="email"
+                value={newsletter.email}
+                onChange={(e) =>
+                  setNewsletter({ email: e.target.value, status: newsletter.status === "success" ? "idle" : newsletter.status })
+                }
                 placeholder="Enter your email"
-                className="flex-1 px-5 py-4 bg-paper/10 border border-ash-700 rounded-xl text-paper placeholder-ash-500 focus-luxury font-sans outline-none focus:border-gold-400 focus:ring-1 focus:ring-gold-400"
+                disabled={newsletter.status === "submitting"}
+                className="flex-1 px-5 py-4 bg-paper/10 border border-ash-700 rounded-xl text-paper placeholder-ash-500 focus-luxury font-sans outline-none focus:border-gold-400 focus:ring-1 focus:ring-gold-400 disabled:opacity-80"
                 required
               />
-              <MagneticButton variant="primary" type="submit" size="lg">
-                Subscribe
-                <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
+              <MagneticButton
+                variant="primary"
+                type="submit"
+                size="lg"
+                disabled={newsletter.status === "submitting"}
+              >
+                {newsletter.status === "submitting" ? (
+                  <>
+                    Subscribing…
+                    <ArrowRight className="w-4 h-4 ml-2 animate-spin" aria-hidden="true" />
+                  </>
+                ) : (
+                  <>
+                    Subscribe
+                    <ArrowRight className="w-5 h-5 ml-2" aria-hidden="true" />
+                  </>
+                )}
               </MagneticButton>
             </form>
-            <p className="mt-8 font-mono text-[var(--text-mono-small)] text-ash-500">
-              No spam. Unsubscribe anytime. <a href="/privacy" className="underline hover:text-gold-400 transition-colors">Privacy Policy</a>
-            </p>
+            {newsletter.status === "success" ? (
+              <p className="mt-6 flex items-center justify-center gap-2 text-gold-700 font-mono text-[var(--text-mono)]">
+                <CheckCircle className="w-5 h-5" />
+                You&apos;re on the list — welcome to Fragpedia.
+              </p>
+            ) : (
+              <p className="mt-8 font-mono text-[var(--text-mono-small)] text-ash-500">
+                No spam. Unsubscribe anytime.
+                <a href="/privacy" className="underline hover:text-gold-400 transition-colors">
+                  Privacy Policy
+                </a>
+              </p>
+            )}
           </div>
           {/* Decorative grain overlay */}
           <div className="absolute inset-0 opacity-8 pointer-events-none" aria-hidden="true">
@@ -462,5 +546,20 @@ export function HomePage() {
         </PaperSurface>
       </section>
     </div>
+    {showGenerative && (
+      <Modal
+        isOpen={showGenerative}
+        onClose={() => setShowGenerative(false)}
+        size="lg"
+        title="Olfactory Constellation"
+        description="Generative note visualization — deterministic per note, seeded from its name"
+      >
+        <div className="flex items-center justify-center min-h-[400px] bg-ash-50/40 rounded-xl border border-ash-100 p-4">
+          <NoteVisual seed={generativeSeed} width={520} height={520} />
+        </div>
+      </Modal>
+    )}
+    <ToastContainer toasts={toasts} onRemove={removeToast} />
+    </>
   );
 }

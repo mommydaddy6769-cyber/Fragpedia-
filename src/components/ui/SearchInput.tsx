@@ -77,6 +77,11 @@ export function SearchInput({
 
   return (
     <div className={`relative ${className}`}>
+      <div className="hidden md:block mb-1 text-right">
+        <kbd className="px-2 py-1 text-[var(--text-mono-small)] bg-ink/90 text-paper rounded font-mono tracking-tight">
+          ⌘K Search
+        </kbd>
+      </div>
       <form onSubmit={handleSubmit} className="relative">
         <div className="relative">
           <Search
@@ -96,7 +101,7 @@ export function SearchInput({
             onKeyDown={handleKeyDown}
             placeholder={placeholder}
             className={`
-              w-full pl-12 pr-12 py-3 bg-surface border rounded-md
+              w-full pl-12 pr-12 py-4 bg-surface border rounded-md
               font-sans text-ink placeholder:text-ash-400
               focus-luxury transition-colors
               ${isFocused ? "border-gold-400 shadow-gold-soft" : "border-ash-200 hover:border-ash-300"}
@@ -111,7 +116,7 @@ export function SearchInput({
             <button
               type="button"
               onClick={() => onChange?.("")}
-              className="absolute right-4 top-1/2 -translate-y-1/2 p-1 text-ash-400 hover:text-ink transition-colors rounded-md focus-luxury"
+              className="absolute right-4 top-1/2 -translate-y-1/2 p-2 text-ash-400 hover:text-ink transition-colors rounded-md focus-luxury touch-target"
               aria-label="Clear search"
             >
               <X className="w-5 h-5" />
@@ -146,11 +151,6 @@ export function SearchInput({
         </div>
       )}
 
-      <div className="absolute bottom-full right-0 mb-2 hidden md:block">
-        <kbd className="px-2 py-1 text-[var(--text-mono-small)] bg-ink/90 text-paper rounded font-mono">
-          ⌘K
-        </kbd>
-      </div>
     </div>
   );
 }

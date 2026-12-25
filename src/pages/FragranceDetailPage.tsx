@@ -3,7 +3,7 @@ import { Heart, Scale, Layers, ThermometerSun, Truck, Star, MessageSquare, Check
 import { clsx } from "clsx";
 import { useParams, useNavigate } from "@/router";
 import { initialFragrances, getFragranceBySlug } from "@data/initialFragrances";
-import { CSSBottle } from "@components/hero";
+import { Bottle3D } from "@components/hero";
 import { ScentCloud } from "@components/fragrance/ScentCloud";
 import { NotePyramid } from "@components/fragrance/NotePyramid";
 import { DNARadar } from "@components/fragrance/DNARadar";
@@ -75,7 +75,7 @@ export function FragranceDetailPage() {
   const [showCompareModal, setShowCompareModal] = useState(false);
   const [isInCollection, setIsInCollection] = useState(false);
   const [collectionEntry, setCollectionEntry] = useState<CollectionEntry | null>(null);
-  const [compareFragrances, setCompareFragrances] = useState<string[]>([]);
+  const [compareFragrances, setCompareFragrances] = useLocalStorage<string[]>("fragpedia-compare", []);
   const [userReview, setUserReview] = useState<{ rating: number; notes: string } | null>(null);
 
   // Persist collection to localStorage
@@ -254,7 +254,7 @@ export function FragranceDetailPage() {
         {/* Hero Section with 3D Bottle */}
         <section id="hero" className="relative min-h-[60vh] lg:min-h-[70vh] flex items-center">
           <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-            <CSSBottle fragranceId={fragrance.id} brand={fragrance.brand} name={fragrance.name} topNote={topNote} size="lg" />
+            <Bottle3D fragranceId={fragrance.id} brand={fragrance.brand} name={fragrance.name} topNote={topNote} size={1.5} />
           </div>
           <div className="absolute inset-0 bg-gradient-to-t from-paper/90 via-transparent to-transparent pointer-events-none" aria-hidden="true" />
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24 flex items-end">
@@ -272,7 +272,7 @@ export function FragranceDetailPage() {
                   </span>
                 )}
               </div>
-              <p className="font-mono text-[var(--text-mono)] text-ash-500 mb-2 tracking-wider uppercase">{fragrance.brand}</p>
+              <p className="font-mono text-[var(--text-mono)] text-ash-500 mb-2 tracking-tight capitalize">{fragrance.brand}</p>
               <h1 className="editorial-serif text-4xl sm:text-5xl lg:text-6xl text-ink mb-4 leading-tight tracking-tight">
                 {fragrance.name}
               </h1>
@@ -286,7 +286,7 @@ export function FragranceDetailPage() {
                   {[1, 2, 3, 4, 5].map((star) => (
                     <Star key={star} className="w-5 h-5" fill={star <= (fragrance.communityRating || 0) ? "currentColor" : "none"} aria-hidden="true" />
                   ))}
-                  <span className="font-display ml-2">{fragrance.communityRating?.toFixed(1) || "—"}</span>
+                  <span className="font-mono ml-2">{fragrance.communityRating?.toFixed(1) || "—"}</span>
                   <span className="font-mono text-[var(--text-mono-small)] text-ash-500 ml-1">({formatNumber(fragrance.reviewCount || 0)} reviews)</span>
                 </div>
               </div>
@@ -325,39 +325,39 @@ export function FragranceDetailPage() {
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <div className="space-y-3">
-                  <h3 className="font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Concentration</h3>
-                  <p className="font-display text-lg text-ink">{concentrationLabels[fragrance.concentration] || fragrance.concentration}</p>
+                  <h3 className="font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Concentration</h3>
+                  <p className="font-mono text-lg text-ink">{concentrationLabels[fragrance.concentration] || fragrance.concentration}</p>
                 </div>
                 <div className="space-y-3">
-                  <h3 className="font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Gender</h3>
-                  <p className="font-display text-lg text-ink">{genderLabels[fragrance.gender] || fragrance.gender}</p>
+                  <h3 className="font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Gender</h3>
+                  <p className="font-mono text-lg text-ink">{genderLabels[fragrance.gender] || fragrance.gender}</p>
                 </div>
                 <div className="space-y-3">
-                  <h3 className="font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Launch Year</h3>
-                  <p className="font-display text-lg text-ink">{fragrance.year || "—"}</p>
+                  <h3 className="font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Launch Year</h3>
+                  <p className="font-mono text-lg text-ink">{fragrance.year || "—"}</p>
                 </div>
                 <div className="space-y-3">
-                  <h3 className="font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider">Perfumers</h3>
-                  <p className="font-sans text-sm text-ink">{fragrance.perfumers.join(", ") || "—"}</p>
+                  <h3 className="font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight">Perfumers</h3>
+                  <p className="font-mono text-[var(--text-mono)] text-ink">{fragrance.perfumers.join(", ") || "—"}</p>
                 </div>
               </div>
 
               <div className="mt-8 pt-8 border-t border-ash-200">
-                <h3 className="font-mono text-[var(--text-mono-small)] text-ash-500 uppercase tracking-wider mb-4">Performance</h3>
+                <h3 className="font-mono text-[var(--text-mono-small)] text-ash-500 tracking-tight mb-4">Performance</h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                   <div className="p-4 bg-ash-50 rounded-xl">
                     <p className="font-mono text-[var(--text-mono-small)] text-ash-500 mb-1">Longevity</p>
-                    <p className="font-display text-2xl text-ink">{fragrance.longevity.hours}h</p>
+                    <p className="font-mono text-2xl text-ink">{fragrance.longevity.hours}h</p>
                     <p className="font-mono text-[var(--text-mono-small)] text-ash-500">{fragrance.longevity.sillage}</p>
                   </div>
                   <div className="p-4 bg-ash-50 rounded-xl">
                     <p className="font-mono text-[var(--text-mono-small)] text-ash-500 mb-1">Projection</p>
-                    <p className="font-display text-2xl text-ink">{fragrance.longevity.projection}</p>
+                    <p className="font-mono text-2xl text-ink">{fragrance.longevity.projection}</p>
                     <p className="font-mono text-[var(--text-mono-small)] text-ash-500">{fragrance.longevity.sillage}</p>
                   </div>
                   <div className="p-4 bg-ash-50 rounded-xl">
                     <p className="font-mono text-[var(--text-mono-small)] text-ash-500 mb-1">Value Score</p>
-                    <p className="font-display text-2xl text-ink" style={{ color: variants.base }}>
+                    <p className="font-mono text-2xl text-ink" style={{ color: variants.base }}>
                       {fragrance.pricing.bestValue ? "Best Value" : "Standard"}
                     </p>
                     <p className="font-mono text-[var(--text-mono-small)] text-ash-500">{fragrance.pricing.priceRange.min} - {fragrance.pricing.priceRange.max}</p>
@@ -367,11 +367,11 @@ export function FragranceDetailPage() {
 
               {fragrance.pricing.bestValue && (
                 <div className="mt-6 p-4 bg-gold-50 border border-gold-200 rounded-xl flex items-start gap-3">
-                  <svg className="w-5 h-5 mt-0.5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" style={{ color: "var(--color-gold-600)" }}>
+                  <svg className="w-5 h-5 mt-1 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20" style={{ color: "var(--color-gold-600)" }}>
                     <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
                   </svg>
                   <div>
-                    <p className="font-display text-sm text-gold-800">Best Value Pick</p>
+                    <p className="font-mono text-sm text-gold-800">Best Value Pick</p>
                     <p className="font-sans text-sm text-gold-700 mt-1">This fragrance offers exceptional price-to-performance ratio across retailers.</p>
                   </div>
                 </div>
@@ -408,7 +408,7 @@ export function FragranceDetailPage() {
                         />
                       </svg>
                       <div className="absolute inset-0 flex items-center justify-center">
-                        <span className="font-display text-xl" style={{ color: variants.base }}>{value}%</span>
+                        <span className="font-mono text-xl" style={{ color: variants.base }}>{value}%</span>
                       </div>
                     </div>
                     <p className="font-mono text-[var(--text-mono-small)] text-ash-600">{axis}</p>
@@ -601,7 +601,7 @@ export function FragranceDetailPage() {
                       : "border-ash-200 hover:border-gold-300 hover:bg-gold-50"
                   )}
                 >
-                  <div className="font-display text-lg capitalize mb-1">{status}</div>
+                  <div className="font-mono text-lg capitalize mb-1">{status}</div>
                   <div className="font-mono text-[var(--text-mono-small)] text-ash-500">
                     {status === "owned" ? "Full bottle" : status === "tested" ? "Tried in store" : status === "sampled" ? "Have sample" : "Want to try"}
                   </div>
@@ -612,7 +612,7 @@ export function FragranceDetailPage() {
 
           {collectionEntry && (
             <div className="pt-4 border-t border-ash-200">
-              <p className="font-mono text-[var(--text-mono-small)] text-ash-600 mb-3">Currently in collection as: <span className="capitalize font-display">{collectionEntry.status}</span></p>
+              <p className="font-mono text-[var(--text-mono-small)] text-ash-600 mb-3">Currently in collection as: <span className="capitalize font-mono">{collectionEntry.status}</span></p>
               <div className="flex gap-3">
                 <MagneticButton variant="secondary" onClick={() => setShowCollectionModal(false)}>Cancel</MagneticButton>
                 <MagneticButton variant="ghost" onClick={handleRemoveFromCollection} className="text-error">

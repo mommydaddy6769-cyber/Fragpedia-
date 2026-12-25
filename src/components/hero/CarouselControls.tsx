@@ -1,3 +1,4 @@
+import { forwardRef, type ForwardedRef } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { clsx } from "clsx";
 import { useReducedMotion } from "@hooks/useReducedMotion";
@@ -7,26 +8,32 @@ interface CarouselControlsProps {
   total: number;
   onPrev: () => void;
   onNext: () => void;
+  onGoTo?: (_index: number) => void;
   onToggleAutoRotate: () => void;
   isAutoRotating: boolean;
   className?: string;
 }
 
-export function CarouselControls({
-  currentIndex,
-  total,
-  onPrev,
-  onNext,
-  onToggleAutoRotate,
-  isAutoRotating,
-  className = "",
-}: CarouselControlsProps) {
+export const CarouselControls = forwardRef(function CarouselControls(
+  {
+    currentIndex,
+    total,
+    onPrev,
+    onNext,
+    onGoTo,
+    onToggleAutoRotate,
+    isAutoRotating,
+    className = "",
+  }: CarouselControlsProps,
+  ref: ForwardedRef<HTMLDivElement>,
+) {
   const reducedMotion = useReducedMotion();
 
   return (
     <div
+      ref={ref}
       className={clsx(
-        "absolute bottom-8 left-1/2 -translate-x-1/2 flex items-center gap-4 z-20",
+        "relative mx-auto w-fit flex items-center gap-4 z-20 mt-6",
         className
       )}
       role="group"
@@ -55,7 +62,7 @@ export function CarouselControls({
         {Array.from({ length: total }, (_, i) => (
           <button
             key={i}
-            onClick={() => onNext()}
+            onClick={() => (onGoTo ? onGoTo(i) : onNext())}
             className={clsx(
               "w-2 h-2 rounded-full transition-all duration-300",
               "focus-luxury",
@@ -105,4 +112,4 @@ export function CarouselControls({
       )}
     </div>
   );
-}
+});

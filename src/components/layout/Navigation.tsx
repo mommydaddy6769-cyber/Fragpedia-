@@ -75,7 +75,7 @@ export function Navigation() {
         <div className="flex items-center gap-3">
           <Link
             to="/search"
-            className="p-2 text-ash-500 hover:text-ink transition-colors focus-luxury rounded-md"
+            className="p-2 touch-target text-ash-500 hover:text-ink transition-colors focus-luxury rounded-md"
             aria-label="Search fragrances"
           >
             <Search className="h-5 w-5" aria-hidden="true" />
@@ -83,7 +83,8 @@ export function Navigation() {
 
           <div className="relative">
             <button
-              className="p-2 text-ash-500 hover:text-ink transition-colors focus-luxury rounded-md"
+              type="button"
+              className="p-2 touch-target text-ash-500 hover:text-ink transition-colors focus-luxury rounded-md"
               aria-label={`Current theme: ${currentTheme}. Click to change.`}
               onClick={() => {
                 const themes: Theme[] = ["light", "dark", "system"];
@@ -98,7 +99,8 @@ export function Navigation() {
           </div>
 
           <button
-            className="md:hidden p-2 text-ash-500 hover:text-ink transition-colors focus-luxury rounded-md"
+            type="button"
+            className="md:hidden p-2 touch-target text-ash-500 hover:text-ink transition-colors focus-luxury rounded-md"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-expanded={mobileOpen}
             aria-controls="mobile-menu"
@@ -116,7 +118,7 @@ export function Navigation() {
               <Link
                 key={link.href}
                 to={link.href}
-                className={`block px-3 py-2 rounded-md font-sans text-base font-medium transition-colors focus-luxury ${
+                className={`min-h-[44px] flex items-center px-3 rounded-md font-sans text-base font-medium transition-colors focus-luxury ${
                   location.pathname === link.href
                     ? "bg-ash-100 text-ink"
                     : "text-ash-600 hover:bg-ash-50 hover:text-ink"

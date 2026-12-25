@@ -75,11 +75,11 @@ export function TrustLayer({ fragrance, className = "" }: TrustLayerProps) {
           <table className="w-full text-sm" role="table">
             <thead>
               <tr className="border-b border-ash-200">
-                <th className="text-left pb-2 font-mono text-[var(--text-mono)] text-ash-500 uppercase tracking-wider">Retailer</th>
-                <th className="text-left pb-2 font-mono text-[var(--text-mono)] text-ash-500 uppercase tracking-wider">Size</th>
-                <th className="text-right pb-2 font-mono text-[var(--text-mono)] text-ash-500 uppercase tracking-wider">Price (INR)</th>
-                <th className="text-center pb-2 font-mono text-[var(--text-mono)] text-ash-500 uppercase tracking-wider">Stock</th>
-                <th className="text-center pb-2 font-mono text-[var(--text-mono)] text-ash-500 uppercase tracking-wider">Action</th>
+                <th className="text-left pb-2 font-mono text-[var(--text-mono)] text-ash-500 tracking-tight">Retailer</th>
+                <th className="text-left pb-2 font-mono text-[var(--text-mono)] text-ash-500 tracking-tight">Size</th>
+                <th className="text-right pb-2 font-mono text-[var(--text-mono)] text-ash-500 tracking-tight">Price (INR)</th>
+                <th className="text-center pb-2 font-mono text-[var(--text-mono)] text-ash-500 tracking-tight">Stock</th>
+                <th className="text-center pb-2 font-mono text-[var(--text-mono)] text-ash-500 tracking-tight">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-ash-100">
@@ -96,7 +96,7 @@ export function TrustLayer({ fragrance, className = "" }: TrustLayerProps) {
                   >
                     <td className="py-3 font-sans text-ash-700">{info.name}</td>
                     <td className="py-3 font-mono text-[var(--text-mono)] text-ash-600">{quote.sizeMl}ml</td>
-                    <td className="py-3 text-right font-display" style={{ color: isBestValue ? variants.base : "var(--color-ink)" }}>
+                    <td className="py-3 text-right font-mono" style={{ color: isBestValue ? variants.base : "var(--color-ink)" }}>
                       {formatPrice(quote.priceInr)}
                       {isBestValue && (
                         <span className="ml-2 font-mono text-[var(--text-mono-small)]" style={{ color: variants.base }}>
@@ -116,7 +116,7 @@ export function TrustLayer({ fragrance, className = "" }: TrustLayerProps) {
                         href={quote.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-3 py-1.5 text-[var(--text-mono)] font-mono rounded-md border transition-colors focus-luxury"
+                        className="inline-flex items-center gap-1 px-3 py-2 text-[var(--text-mono)] font-mono rounded-md border transition-colors focus-luxury"
                         style={{
                           borderColor: isBestValue ? variants.base : "var(--color-ash-300)",
                           color: isBestValue ? variants.base : "var(--color-ash-600)",

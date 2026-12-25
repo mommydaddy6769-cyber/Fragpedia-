@@ -1,5 +1,6 @@
-﻿import { Router, Route } from "./router";
+﻿import { Router, Route, useNavigate } from "./router";
 import { Layout } from "./components/layout";
+import { GlobalSearchShortcut } from "./components/ui/SearchInput";
 import { HomePage } from "./pages/HomePage";
 import { SearchPage } from "./pages/SearchPage";
 import { FragranceDetailPage } from "./pages/FragranceDetailPage";
@@ -10,10 +11,14 @@ import { BrandPage } from "./pages/BrandPage";
 import { BrandsPage } from "./pages/BrandsPage";
 import { NoteEncyclopediaPage } from "./pages/NoteEncyclopediaPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { PrivacyPage } from "./pages/PrivacyPage";
 
 export function App() {
+  const navigate = useNavigate();
+
   return (
     <Router>
+      <GlobalSearchShortcut onOpen={() => navigate("/search")} />
       <Layout>
         <Route path="/" element={<HomePage />} />
         <Route path="/search" element={<SearchPage />} />
@@ -24,6 +29,7 @@ export function App() {
         <Route path="/brand/:slug" element={<BrandPage />} />
         <Route path="/brands" element={<BrandsPage />} />
         <Route path="/notes" element={<NoteEncyclopediaPage />} />
+        <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Layout>
     </Router>

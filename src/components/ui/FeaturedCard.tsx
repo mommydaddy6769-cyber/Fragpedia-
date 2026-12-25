@@ -1,11 +1,10 @@
-import { Link, useNavigate } from "@/router";
-import { Heart, Star, ShoppingBag, Plus } from "lucide-react";
+import { Link } from "@/router";
+import { Heart, Star, ShoppingBag } from "lucide-react";
 import { clsx } from "clsx";
 import { MagneticButton } from "./MagneticButton";
 import { Chip } from "./Chip";
 import { CardSurface } from "./PaperSurface";
 import { ImageFallback } from "./ImageFallback";
-import { useLocalStorage } from "@hooks/useLocalStorage";
 import type { FragranceEntry } from "@typeDefs/fragrance";
 import { formatPrice } from "@utils/format";
 import { getStatusLabel, getStatusChipVariant } from "@utils/fragranceHelpers";
@@ -31,22 +30,11 @@ export function FeaturedCard({
   className = "",
   style,
 }: FeaturedCardProps) {
-  const navigate = useNavigate();
-  const [, setCompareIds] = useLocalStorage<string[]>("fragpedia-compare", []);
-
   const accentColor = `hsl(${fragrance.id.split("-").reduce((a, c) => a + c.length, 0) % 360}, 40%, 43%)`;
 
   const isLarge = variant === "large";
   const isCompact = variant === "compact";
   const isCollection = variant === "collection";
-
-  const handleCompareClick = () => {
-    setCompareIds((prev) => {
-      if (prev.includes(fragrance.id)) return prev;
-      if (prev.length >= 3) return [...prev.slice(1), fragrance.id];
-      return [...prev, fragrance.id];
-    });
-  };
 
   if (isCompact) {
     return (
@@ -58,13 +46,7 @@ export function FeaturedCard({
           className="w-16 h-20 flex-shrink-0 rounded-md overflow-hidden bg-ash-100 relative"
           style={{ backgroundImage: `linear-gradient(135deg, ${accentColor}22, transparent)` }}
         >
-          {fragrance.images.bottle && (
-            <ImageFallback
-              src={fragrance.images.bottle}
-              alt={fragrance.name}
-              className="w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity"
-            />
-          )}
+          <ImageFallback src={fragrance.images.bottle} alt="" className="w-full h-full block" />
         </div>
         <div className="flex-1 min-w-0">
           <p className="font-display text-sm text-ink truncate">{fragrance.name}</p>
@@ -74,20 +56,20 @@ export function FeaturedCard({
               label={fragrance.concentration}
               variant="default"
               size="sm"
-              className="text-[var(--text-mono-small)] whitespace-nowrap"
+              className="text-[var(--text-mono-small)]"
             />
             {status && (
               <Chip
                 label={getStatusLabel(status)}
                 variant={getStatusChipVariant(status)}
                 size="sm"
-                className="text-[var(--text-mono-small)] whitespace-nowrap"
+                className="text-[var(--text-mono-small)]"
               />
             )}
           </div>
         </div>
         <div className="text-right">
-          <p className="font-display text-sm text-ink whitespace-nowrap">{formatPrice(fragrance.pricing.priceRange.min)}</p>
+          <p className="font-mono text-sm text-ink">{formatPrice(fragrance.pricing.priceRange.min)}</p>
           <p className="font-mono text-[var(--text-mono-small)] text-ash-500">/100ml</p>
         </div>
       </Link>
@@ -109,13 +91,7 @@ export function FeaturedCard({
           className="aspect-[3/4] bg-ash-50 relative overflow-hidden"
           style={{ backgroundImage: `linear-gradient(135deg, ${accentColor}15, transparent)` }}
         >
-          {fragrance.images.bottle && (
-            <ImageFallback
-              src={fragrance.images.bottle}
-              alt={fragrance.name}
-              className="w-full h-full object-contain p-6 transition-transform duration-slow group-hover:scale-105"
-            />
-          )}
+          <ImageFallback src={fragrance.images.bottle} alt="" className="w-full h-full block" placeholderClassName="w-full h-full flex items-center justify-center" />
 
           <div className="absolute inset-0 bg-gradient-to-t from-ink/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-base" />
 
@@ -123,7 +99,7 @@ export function FeaturedCard({
             <div className="absolute bottom-4 left-4 right-4 flex gap-2 translate-y-2 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-base">
               <MagneticButton
                 variant="primary"
-                onClick={() => navigate(`/fragrance/${fragrance.slug}`)}
+                onClick={() => {}}
                 className="flex-1 text-sm"
                 aria-label={`View ${fragrance.name} details`}
               >
@@ -132,7 +108,6 @@ export function FeaturedCard({
               <button
                 className="p-2 bg-surface/90 backdrop-blur rounded-md text-ash-600 hover:text-ink transition-colors focus-luxury"
                 aria-label={`Add ${fragrance.name} to collection`}
-                onClick={() => {}}
               >
                 <Heart className="w-5 h-5" />
               </button>
@@ -141,14 +116,13 @@ export function FeaturedCard({
 
           {isLarge && (
             <div className="absolute top-4 left-4 flex flex-col gap-1">
-              <Chip label="Featured" variant="accent" size="sm" className="whitespace-nowrap" />
+              <Chip label="Featured" variant="accent" size="sm" />
               {fragrance.communityRating && (
                 <Chip
                   label={`${fragrance.communityRating.toFixed(1)}`}
                   variant="default"
                   size="sm"
                   icon={<Star className="w-3 h-3 fill-current" />}
-                  className="whitespace-nowrap"
                 />
               )}
             </div>
@@ -158,11 +132,11 @@ export function FeaturedCard({
 
       <div className="p-4 space-y-3 flex-1 flex flex-col">
         <div>
-          <p className="font-mono text-[var(--text-mono)] text-gold-600 uppercase tracking-wider whitespace-nowrap">
-            {fragrance.brand.toUpperCase()}
+          <p className="font-mono text-[var(--text-mono)] text-gold-600 tracking-tight capitalize">
+            {fragrance.brand}
           </p>
           <Link to={`/fragrance/${fragrance.slug}`} className="group focus-luxury">
-            <h3 className="font-display text-lg text-ink group-hover:text-gold-600 transition-colors line-clamp-1 mt-1 whitespace-nowrap">
+            <h3 className="font-display text-lg text-ink group-hover:text-gold-600 transition-colors line-clamp-1 mt-1">
               {fragrance.name}
             </h3>
           </Link>
@@ -173,14 +147,14 @@ export function FeaturedCard({
             label={fragrance.concentration}
             variant="default"
             size="sm"
-            className="text-[var(--text-mono-small)] whitespace-nowrap"
+            className="text-[var(--text-mono-small)]"
           />
           {fragrance.longevity.projection && (
             <Chip
               label={fragrance.longevity.projection}
               variant="info"
               size="sm"
-              className="text-[var(--text-mono-small)] whitespace-nowrap"
+              className="text-[var(--text-mono-small)]"
             />
           )}
           {status && !isCollection && (
@@ -188,7 +162,7 @@ export function FeaturedCard({
               label={getStatusLabel(status)}
               variant={getStatusChipVariant(status)}
               size="sm"
-              className="text-[var(--text-mono-small)] whitespace-nowrap"
+              className="text-[var(--text-mono-small)]"
             />
           )}
         </div>
@@ -196,14 +170,14 @@ export function FeaturedCard({
         {isLarge && fragrance.notes.top.length > 0 && (
           <div className="pt-2 border-t border-ash-200">
             <p className="font-mono text-[var(--text-mono-small)] text-ash-500 mb-2">Top Notes</p>
-            <div className="flex flex-wrap gap-1.5">
+            <div className="flex flex-wrap gap-2">
               {fragrance.notes.top.slice(0, 4).map((note) => (
                 <Chip
                   key={note}
                   label={note}
                   variant="default"
                   size="sm"
-                  className="text-[var(--text-mono-small)] whitespace-nowrap"
+                  className="text-[var(--text-mono-small)]"
                 />
               ))}
               {fragrance.notes.top.length > 4 && (
@@ -211,7 +185,7 @@ export function FeaturedCard({
                   label={`+${fragrance.notes.top.length - 4} more`}
                   variant="default"
                   size="sm"
-                  className="text-[var(--text-mono-small)] text-ash-400 whitespace-nowrap"
+                  className="text-[var(--text-mono-small)] text-ash-400"
                 />
               )}
             </div>
@@ -220,7 +194,7 @@ export function FeaturedCard({
 
         <div className="flex items-center justify-between pt-2 border-t border-ash-200 mt-auto">
           <div>
-            <p className="font-display text-xl text-ink whitespace-nowrap">
+            <p className="font-mono text-xl text-ink">
               {formatPrice(fragrance.pricing.priceRange.min)}
             </p>
             <p className="font-mono text-[var(--text-mono-small)] text-ash-500">
@@ -234,17 +208,16 @@ export function FeaturedCard({
             <div className="flex items-center gap-2">
               <MagneticButton
                 variant="secondary"
-                onClick={handleCompareClick}
-                className="text-sm whitespace-nowrap"
+                onClick={() => {}}
+                className="text-sm"
                 aria-label={`Compare ${fragrance.name}`}
               >
-                <Plus className="w-4 h-4 mr-1" />
                 Compare
               </MagneticButton>
               <MagneticButton
                 variant="primary"
-                onClick={() => navigate(`/fragrance/${fragrance.slug}`)}
-                className="text-sm whitespace-nowrap"
+                onClick={() => {}}
+                className="text-sm"
                 aria-label={`View ${fragrance.name} details`}
               >
                 View
@@ -256,7 +229,7 @@ export function FeaturedCard({
             <select
               value={status}
               onChange={(e) => onStatusChange(e.target.value as "owned" | "tested" | "sampled" | "wishlist")}
-              className="font-mono text-[var(--text-mono)] text-ink bg-surface border border-ash-200 rounded-md px-2 py-1 focus-luxury whitespace-nowrap"
+              className="font-mono text-[var(--text-mono)] text-ink bg-surface border border-ash-200 rounded-md px-2 py-1 focus-luxury"
               aria-label="Change status"
             >
               <option value="owned">Owned</option>

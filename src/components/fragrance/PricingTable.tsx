@@ -41,13 +41,13 @@ export function PricingTable({ fragrance, className = "" }: PricingTableProps) {
         <table className="w-full text-sm" role="table">
           <thead>
             <tr className="border-b border-ash-200">
-              <th className="text-left pb-2 font-mono text-[var(--text-mono)] text-ash-500 uppercase tracking-wider">Retailer</th>
-              <th className="text-left pb-2 font-mono text-[var(--text-mono)] text-ash-500 uppercase tracking-wider">Size</th>
-              <th className="text-right pb-2 font-mono text-[var(--text-mono)] text-ash-500 uppercase tracking-wider">Price (INR)</th>
-              <th className="text-right pb-2 font-mono text-[var(--text-mono)] text-ash-500 uppercase tracking-wider">Per ml</th>
-              <th className="text-center pb-2 font-mono text-[var(--text-mono)] text-ash-500 uppercase tracking-wider">Stock</th>
-              <th className="text-center pb-2 font-mono text-[var(--text-mono)] text-ash-500 uppercase tracking-wider">Last Checked</th>
-              <th className="text-center pb-2 font-mono text-[var(--text-mono)] text-ash-500 uppercase tracking-wider">Action</th>
+              <th className="text-left pb-2 font-mono text-[var(--text-mono)] text-ash-500 tracking-tight">Retailer</th>
+              <th className="text-left pb-2 font-mono text-[var(--text-mono)] text-ash-500 tracking-tight">Size</th>
+              <th className="text-right pb-2 font-mono text-[var(--text-mono)] text-ash-500 tracking-tight">Price (INR)</th>
+              <th className="text-right pb-2 font-mono text-[var(--text-mono)] text-ash-500 tracking-tight">Per ml</th>
+              <th className="text-center pb-2 font-mono text-[var(--text-mono)] text-ash-500 tracking-tight">Stock</th>
+              <th className="text-center pb-2 font-mono text-[var(--text-mono)] text-ash-500 tracking-tight">Last Checked</th>
+              <th className="text-center pb-2 font-mono text-[var(--text-mono)] text-ash-500 tracking-tight">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-ash-100">
@@ -65,14 +65,14 @@ export function PricingTable({ fragrance, className = "" }: PricingTableProps) {
                 >
                   <td className="py-3 font-sans text-ash-700">{info.name}</td>
                   <td className="py-3 font-mono text-[var(--text-mono)] text-ash-600">{quote.sizeMl}ml</td>
-                  <td className="py-3 text-right font-display" style={{ color: isBestValue ? variants.base : "var(--color-ink)" }}>
+                  <td className="py-3 text-right font-mono" style={{ color: isBestValue ? variants.base : "var(--color-ink)" }}>
                     {formatPrice(quote.priceInr)}
                     {isBestValue && <CheckCircle className="w-4 h-4 inline ml-1" style={{ color: variants.base }} aria-hidden="true" />}
                   </td>
                   <td className="py-3 text-right font-mono text-[var(--text-mono)] text-ash-600">{formatPrice(perMl)}/ml</td>
                   <td className="py-3 text-center">
                     <span className={clsx(
-                      "inline-flex items-center gap-1 px-2 py-0.5 rounded-full font-mono text-[var(--text-mono-small)]",
+                      "inline-flex items-center gap-1 px-2 py-1 rounded-full font-mono text-[var(--text-mono-small)]",
                       quote.inStock ? "bg-teal-100 text-teal-700" : "bg-ash-100 text-ash-500"
                     )}>
                       {quote.inStock ? "✓ In Stock" : "✗ Out of Stock"}
@@ -87,7 +87,7 @@ export function PricingTable({ fragrance, className = "" }: PricingTableProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       className={clsx(
-                        "inline-flex items-center gap-1 px-3 py-1.5 text-[var(--text-mono)] font-mono rounded-md border transition-colors focus-luxury",
+                        "inline-flex items-center gap-1 px-3 py-2 text-[var(--text-mono)] font-mono rounded-md border transition-colors focus-luxury",
                         isBestValue
                           ? "border-gold-400 text-gold-600 hover:bg-gold-50"
                           : "border-ash-300 text-ash-600 hover:bg-ash-50"
